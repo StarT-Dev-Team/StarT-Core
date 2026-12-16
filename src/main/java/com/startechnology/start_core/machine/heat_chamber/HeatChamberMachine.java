@@ -96,7 +96,7 @@ public class HeatChamberMachine extends WorkableElectricMultiblockMachine
             int parallels = ParallelLogic.getParallelAmountWithoutEU(heatChamber, recipe, hatch.getCurrentParallel());
             if (parallels < hatch.getMinimumParallel()) {
                 return ModifierFunction
-                        .cancel(Component.translatable("gtceu.recipe_modifier.cant_perform_at_min_parallel"));
+                        .cancel(Component.translatable("start_core.recipe_modifier.cant_perform_at_min_parallel"));
             }
         }
 

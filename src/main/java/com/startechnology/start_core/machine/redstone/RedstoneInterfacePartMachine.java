@@ -1,11 +1,13 @@
 package com.startechnology.start_core.machine.redstone;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.lowdragmc.lowdraglib2.gui.sync.bindings.impl.DataBindingBuilder;
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
+import com.lowdragmc.lowdraglib2.gui.ui.data.Horizontal;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib2.syncdata.annotation.Persisted;
@@ -129,8 +131,10 @@ public class RedstoneInterfacePartMachine extends TieredIOPartMachine implements
     public UIElement createUIWidget() {
         var group = new UIElement();
         group.layout(l -> l.width(240).alignItems(AlignItems.CENTER).gapAll(6).paddingAll(8));
-
+        group.style(s -> s.background(GuiTextures.BACKGROUND));
         var label = new Label().setText(Component.translatable("start_core.redstone_interface.select"));
+        label.layout(l -> l.widthPercent(100));
+        label.textStyle(s -> s.textAlignHorizontal(Horizontal.CENTER));
         var selector = new RedstoneIndicatorSelectorWidget(this::getSortedIndicators);
         selector.layout(l -> l.width(200).height(20));
         selector.setValue(getSelectedIndicatorKey(), false);

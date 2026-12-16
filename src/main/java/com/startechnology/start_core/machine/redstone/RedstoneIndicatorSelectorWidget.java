@@ -24,6 +24,11 @@ public class RedstoneIndicatorSelectorWidget extends Selector<String> {
         rebuildFromRecords();
     }
 
+    @Override
+    public String name() {
+        return "selector";
+    }
+
     public void rebuildFromRecords() {
         var records = recordSupplier.get();
         recordMap = records.stream()

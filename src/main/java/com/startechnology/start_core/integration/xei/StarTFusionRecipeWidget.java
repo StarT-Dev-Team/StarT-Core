@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.integration.xei.widgets.GTRecipeWidget;
 import com.lowdragmc.lowdraglib2.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvents;
 import com.startechnology.start_core.api.StarTAPI;
 import com.startechnology.start_core.block.FusionReflectorBlock;
 import org.lwjgl.glfw.GLFW;
@@ -43,7 +44,7 @@ public class StarTFusionRecipeWidget extends GTRecipeWidget {
             reflectorButton = new Button().noText();
             reflectorButton.layout(layout -> layout.positionType(TaffyPosition.ABSOLUTE).left(getReflectorXOffset())
                     .top(getVoltageTextY() - 6).width(16).height(16).paddingAll(0));
-            reflectorButton.setOnClick(event -> setRecipeReflector(event.button));
+            reflectorButton.addEventListener(UIEvents.MOUSE_DOWN, event -> setRecipeReflector(event.button));
 
             addChild(reflectorButton);
             updateOC(false);
