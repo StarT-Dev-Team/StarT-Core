@@ -1,5 +1,6 @@
 package com.startechnology.start_core.materials.modification;
 
+import appeng.core.definitions.AEItems;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.DustProperty;
@@ -7,20 +8,41 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProp
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.IngotProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.startechnology.start_core.materials.StarTTagPrefixes;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
-import static com.startechnology.start_core.materials.StarTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
+import static com.startechnology.start_core.materials.StarTMaterials.Fluix;
+import static com.startechnology.start_core.materials.StarTMaterials.Skystone;
 
 public class StarTMaterialModifications {
 
     public static void register() {
         modifyGTMaterials();
+        modifyStarTMaterials();
+    }
+
+    private static void modifyStarTMaterials() {
+        TagPrefix.gemChipped.setIgnored(Fluix);
+        TagPrefix.gemExquisite.setIgnored(Fluix);
+        TagPrefix.gemFlawed.setIgnored(Fluix);
+        TagPrefix.gemFlawless.setIgnored(Fluix);
+        TagPrefix.plate.setIgnored(Fluix);
+        TagPrefix.block.setIgnored(Fluix);
+        TagPrefix.dustSmall.setIgnored(Fluix);
+        TagPrefix.dustTiny.setIgnored(Fluix);
+        StarTTagPrefixes.dustBlock.setIgnored(Fluix);
+
+        TagPrefix.gem.setIgnored(Fluix, AEItems.FLUIX_CRYSTAL);
+        TagPrefix.dust.setIgnored(Fluix, AEItems.FLUIX_DUST);
+
+        TagPrefix.dust.setIgnored(Skystone, AEItems.SKY_DUST);
     }
 
     private static void modifyGTMaterials() {
@@ -33,7 +55,7 @@ public class StarTMaterialModifications {
         Netherite.setFormula("Nr");
         Netherite.setMaterialARGB(0x1a0d00);
         Netherite.setMaterialIconSet(DULL);
-        Netherite.addFlags(GENERATE_ROD, GENERATE_FOIL, DISABLE_DECOMPOSITION);
+        Netherite.addFlags(GENERATE_FOIL, DISABLE_DECOMPOSITION);
 
         NetherStar.setFormula("✧");
         NetherStar.addFlags(GENERATE_FOIL);
@@ -61,9 +83,6 @@ public class StarTMaterialModifications {
         Naquadria.addFlags(GENERATE_DENSE);
         Neutronium.addFlags(GENERATE_FOIL, GENERATE_SMALL_GEAR, GENERATE_ROTOR, GENERATE_DENSE);
         Europium.addFlags(GENERATE_SPRING_SMALL, GENERATE_BOLT_SCREW);
-        Zirconium.addFlags(GENERATE_FINE_WIRE);
-        Hafnium.addFlags(GENERATE_FINE_WIRE);
-        Rhenium.addFlags(GENERATE_FINE_WIRE);
         RedSteel.addFlags(GENERATE_ROD, GENERATE_FRAME);
         SterlingSilver.addFlags(GENERATE_ROD, GENERATE_FRAME);
         CertusQuartz.addFlags(GENERATE_LENS);
@@ -81,7 +100,6 @@ public class StarTMaterialModifications {
         Kanthal.addFlags(GENERATE_SPRING_SMALL);
         Nichrome.addFlags(GENERATE_SPRING_SMALL);
         TantalumCarbide.addFlags(GENERATE_FOIL);
-        Dysprosium.addFlags(GENERATE_LONG_ROD);
         Trinium.addFlags(GENERATE_FINE_WIRE);
         NaquadahAlloy.addFlags(GENERATE_ROUND);
         Ruridit.addFlags(GENERATE_SMALL_GEAR, GENERATE_ROTOR);
@@ -96,6 +114,7 @@ public class StarTMaterialModifications {
         Zirconium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setFluid(Zirconium, FluidStorageKeys.LIQUID);
         setBlast(Zirconium, 8100, BlastProperty.GasTier.HIGH, VA[UV], 1200);
+        Zirconium.addFlags(GENERATE_FINE_WIRE);
 
         Tellurium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setBlast(Tellurium, 10700, BlastProperty.GasTier.HIGH, VA[UHV], 900);
@@ -109,10 +128,12 @@ public class StarTMaterialModifications {
         Hafnium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setFluid(Hafnium, FluidStorageKeys.LIQUID);
         setBlast(Hafnium, 11900, BlastProperty.GasTier.HIGH, VA[UV], 750);
+        Hafnium.addFlags(GENERATE_FINE_WIRE);
 
         Rhenium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setFluid(Rhenium, FluidStorageKeys.LIQUID);
         setBlast(Rhenium, 14800, BlastProperty.GasTier.HIGHEST, VA[UIV], 1200);
+        Rhenium.addFlags(GENERATE_FINE_WIRE);
 
         Seaborgium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setFluid(Seaborgium, FluidStorageKeys.LIQUID);
@@ -122,8 +143,8 @@ public class StarTMaterialModifications {
         setFluid(Flerovium, FluidStorageKeys.LIQUID);
         setBlast(Flerovium, 12200, BlastProperty.GasTier.HIGH, VA[UHV], 1200);
 
-        Dysprosium.setProperty(PropertyKey.INGOT, new IngotProperty());
         setBlast(Dysprosium, 6200, BlastProperty.GasTier.MID, VHA[LuV], 144);
+        Dysprosium.addFlags(GENERATE_LONG_ROD);
 
         setBlast(Lutetium, 6600, BlastProperty.GasTier.MID, VA[LuV], 120);
 

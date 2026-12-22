@@ -41,5 +41,4 @@ public final class ModelMemoryCleaner {
             com.lowdragmc.lowdraglib2.client.ClientProxy.WRAPPED_MODELS.clear();
         }
     }
-
 }

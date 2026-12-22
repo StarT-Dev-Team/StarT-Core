@@ -40,7 +40,7 @@ public class BaseMaterials {
                 .color(0xcfcab8)
                 .iconSet(DULL)
                 .blast(b -> b.temp(5000, BlastProperty.GasTier.HIGHEST).blastStats(VA[UHV], 1800))
-                .flags(GENERATE_FOIL, DISABLE_DECOMPOSITION, DISABLE_ALLOY_BLAST)
+                .flags(GENERATE_FOIL, DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
         NetherStarConcentrate = registerGTCEuMaterial("nether_star_concentrate")
@@ -216,7 +216,7 @@ public class BaseMaterials {
                 .components(Bismuth, 2, Iridium, 2, Oxygen, 7)
                 .color(0x68cf93)
                 .blast(b -> b.temp(8600, BlastProperty.GasTier.HIGH).blastStats(VA[ZPM], 1080))
-                .flags(GENERATE_FOIL, DISABLE_DECOMPOSITION, DISABLE_ALLOY_BLAST)
+                .flags(GENERATE_FOIL, DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
         DragonBreath = registerGTCEuMaterial("dragon_breath")

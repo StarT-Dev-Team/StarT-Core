@@ -140,13 +140,13 @@ public class StarTCore {
 
     // As well as this.
     private void addMaterials(MaterialEvent event) {
-        StarTMaterialModifications.register();
         StarTMaterials.register();
     }
 
     // This is optional, though.
     private void modifyMaterials(PostMaterialEvent event) {
         StarTLateMaterialModifications.register();
+        StarTMaterialModifications.register();
     }
 
     private void registerDimensionalMarkers(GTCEuAPI.RegisterEvent<ResourceLocation, DimensionMarker> event) {
