@@ -8,24 +8,29 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProp
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.IngotProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.data.recipe.misc.alloyblast.CustomAlloyBlastRecipeProducer;
+import com.startechnology.start_core.materials.StarTMaterials;
 import com.startechnology.start_core.materials.StarTTagPrefixes;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static com.startechnology.start_core.materials.StarTMaterials.Fluix;
-import static com.startechnology.start_core.materials.StarTMaterials.Skystone;
+import static com.startechnology.start_core.materials.StarTMaterials.*;
 
 public class StarTMaterialModifications {
 
     public static void register() {
         modifyGTMaterials();
         modifyStarTMaterials();
+        GCropProcessingMaterials.register();
+        UnneededOreRemovals.register();
+        ChangeMaterialFormulas.register();
     }
 
     private static void modifyStarTMaterials() {
@@ -43,6 +48,11 @@ public class StarTMaterialModifications {
         TagPrefix.dust.setIgnored(Fluix, AEItems.FLUIX_DUST);
 
         TagPrefix.dust.setIgnored(Skystone, AEItems.SKY_DUST);
+
+        StarTMaterials.Hydronalium.getProperty(PropertyKey.ALLOY_BLAST)
+                .setRecipeProducer(new CustomAlloyBlastRecipeProducer(6, 16, -1));
+        StarTMaterials.Tumbaga.getProperty(PropertyKey.ALLOY_BLAST)
+                .setRecipeProducer(new CustomAlloyBlastRecipeProducer(6, 16, -1));
     }
 
     private static void modifyGTMaterials() {
@@ -50,36 +60,22 @@ public class StarTMaterialModifications {
             NaquadahEnriched.setProperty(PropertyKey.FLUID_PIPE,
                     new FluidPipeProperties(8000, 500, true, true, true, false));
         }
-        // Formulas
-        Glowstone.setFormula("(Si(FeS2)5(CrAl2O3)Hg3)Au");
-        Netherite.setFormula("Nr");
+
         Netherite.setMaterialARGB(0x1a0d00);
+        Netherite.setComponents(new MaterialStack(Debris, 1), new MaterialStack(Gold, 1));
         Netherite.setMaterialIconSet(DULL);
         Netherite.addFlags(GENERATE_FOIL, DISABLE_DECOMPOSITION);
 
-        NetherStar.setFormula("✧");
         NetherStar.addFlags(GENERATE_FOIL);
 
-        RareEarth.setFormula("?");
-        Thorium.setFormula("Th²³⁰");
-        Neptunium.setFormula("Np²³⁷");
-        Fermium.setFormula("Fm²⁵⁷");
-        Americium.setFormula("Am²⁴⁵");
-        PlatinumGroupSludge.setFormula("Pt?");
-        EchoShard.setFormula("Ec");
         EchoShard.addFlags(GENERATE_LENS, GENERATE_FOIL);
 
         // Flags
         Lead.addFlags(GENERATE_GEAR);
         Silver.addFlags(GENERATE_GEAR);
         Naquadah.addFlags(GENERATE_DENSE, GENERATE_FRAME);
-        NaquadahEnriched.addFlags(
-                GENERATE_DENSE,
-                GENERATE_ROTOR,
-                GENERATE_GEAR,
-                GENERATE_SMALL_GEAR,
-                GENERATE_FRAME,
-                GENERATE_LONG_ROD);
+        NaquadahEnriched.addFlags(GENERATE_DENSE, GENERATE_ROTOR, GENERATE_GEAR, GENERATE_SMALL_GEAR,
+                GENERATE_FRAME, GENERATE_LONG_ROD);
         Naquadria.addFlags(GENERATE_DENSE);
         Neutronium.addFlags(GENERATE_FOIL, GENERATE_SMALL_GEAR, GENERATE_ROTOR, GENERATE_DENSE);
         Europium.addFlags(GENERATE_SPRING_SMALL, GENERATE_BOLT_SCREW);
