@@ -236,6 +236,7 @@ dependencies {
     modCompileOnly("curse.maven:carry-on-274259:4882500") { transitive = false }
     modCompileOnly("curse.maven:create-new-age-905861:6482827") { transitive = false }
     modCompileOnly("curse.maven:ldlib-626676:8830518") { transitive = false }
+    modCompileOnly("curse.maven:oculus-581495:6020952")
 
     modImplementation("dev.ftb.mods:ftb-library-forge:2001.2.9")
     modImplementation("dev.ftb.mods:ftb-teams-forge:2001.3.1")

@@ -105,6 +105,6 @@ public class BacterialDormantAwakeningLogic implements ICustomRecipeLogic {
                 .buildRawRecipe();
 
         StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.BACTERIAL_RUNIC_MUTATOR_RECIPES,
-                "bacteria", dormantRecipe);
+                dormantRecipe);
     }
 }
