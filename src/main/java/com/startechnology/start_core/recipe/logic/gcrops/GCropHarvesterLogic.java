@@ -334,7 +334,7 @@ public class GCropHarvesterLogic implements ICustomRecipeLogic {
             }
 
             StarTCustomLogicUtils.handleCustomRecipeLogicEMI(
-                    StarTRecipeTypes.GCROP_HARVESTER_RECIPES, "gcrops", harvestRecipe.buildRawRecipe());
+                    StarTRecipeTypes.GCROP_HARVESTER_RECIPES, harvestRecipe.buildRawRecipe());
         }
     }
 }

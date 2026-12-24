@@ -130,7 +130,7 @@ public class BacteriaVatLogic implements ICustomRecipeLogic {
                     .buildRawRecipe();
 
             StarTCustomLogicUtils.handleCustomRecipeLogicEMI(
-                    StarTRecipeTypes.BACTERIAL_BREEDING_VAT_RECIPES, "bacteria", recipe);
+                    StarTRecipeTypes.BACTERIAL_BREEDING_VAT_RECIPES, recipe);
         });
     }
 }
