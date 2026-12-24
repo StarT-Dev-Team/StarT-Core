@@ -222,9 +222,9 @@ public class BacterialRunicMutatorLogic implements ICustomRecipeLogic {
                     .buildRawRecipe();
 
             StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.BACTERIAL_RUNIC_MUTATOR_RECIPES,
-                    "bacteria", totalRecipe);
+                    totalRecipe);
             StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.BACTERIAL_RUNIC_MUTATOR_RECIPES,
-                    "bacteria", affinityRecipe);
+                    affinityRecipe);
         });
     }
 }

@@ -102,7 +102,7 @@ public class GenomeDuplicationLogic implements ICustomRecipeLogic {
                 .EUt(GTValues.V[GTValues.MV])
                 .buildRawRecipe();
 
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_GATHERING, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_GATHERING,
                 duplicationRecipe);
     }
 }
