@@ -97,7 +97,7 @@ public class GCropSeedDiscoveryLogic implements ICustomRecipeLogic {
                 .EUt(GTValues.V[GTValues.ULV])
                 .buildRawRecipe();
 
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES,
                 discoveryRecipe);
     }
 }

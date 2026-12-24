@@ -141,7 +141,7 @@ public class GenomeSeparatingLogic implements ICustomRecipeLogic {
                 .EUt(GTValues.V[GTValues.MV])
                 .buildRawRecipe();
 
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_SEPARATING, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_SEPARATING,
                 separationRecipe);
     }
 }
