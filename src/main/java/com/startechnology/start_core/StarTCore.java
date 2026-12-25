@@ -16,6 +16,8 @@ import com.startechnology.start_core.data.StarTDimensionMarkers;
 import com.startechnology.start_core.data.dimensional_finder.StarTDimensionalFinderData;
 import com.startechnology.start_core.data.gcrops.StarTGCropData;
 import com.startechnology.start_core.data.gcrops.StarTTraitData;
+import com.startechnology.start_core.integration.sgjourney.StargateDimensionLock;
+import com.startechnology.start_core.integration.sgjourney.StargateForming;
 import com.startechnology.start_core.integration.ultimine.UltimineCreatePlugin;
 import com.startechnology.start_core.integration.ultimine.UltimineFramedBlocksPlugin;
 import com.startechnology.start_core.integration.xei.StarTMaterialInfoWidget;
@@ -100,6 +102,11 @@ public class StarTCore {
         // If we want to use annotations to register event listeners,
         // we need to register our object like this!
         MinecraftForge.EVENT_BUS.register(this);
+
+        if (ModList.get().isLoaded("sgjourney")) {
+            MinecraftForge.EVENT_BUS.register(StargateDimensionLock.class);
+            MinecraftForge.EVENT_BUS.register(StargateForming.class);
+        }
 
         UltimineCreatePlugin.init();
         UltimineFramedBlocksPlugin.init();

@@ -922,6 +922,8 @@ public class LangHandler {
                 "Wrong or extra lens in input bus (requires %s)");
 
         provider.add("config.jade.plugin_start_core.machine_display", "[Star Technology] Machine Diagnostic Display");
+
+        provider.add("start_core.dimension_lock.requires", "Requires %s or higher");
     }
 
     /**
