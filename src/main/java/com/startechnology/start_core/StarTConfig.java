@@ -31,6 +31,9 @@ public class StarTConfig {
     @Configurable
     public DimensionalFinderConfigs dimensionalFinder = new DimensionalFinderConfigs();
 
+    @Configurable
+    public DimensionLockConfigs dimensionLock = new DimensionLockConfigs();
+
     public enum DifficultyPreset {
 
         EASY(1, 2, false, 0.60, 0.45, 0.20, 2, 60),
@@ -68,6 +71,25 @@ public class StarTConfig {
                 "Default: NORMAL"
         })
         public DifficultyPreset difficulty = DifficultyPreset.NORMAL;
+    }
+
+    public static class DimensionLockConfigs {
+
+        @Configurable
+        @Configurable.Comment({ "Dimensions that every Stargate reaches." })
+        public String[] unrestrictedDimensions = { "minecraft:overworld" };
+
+        @Configurable
+        @Configurable.Comment({ "Dimensions locked by the Classic Stargate and every Stargate above it." })
+        public String[] classicStargate = { "sgjourney:abydos" };
+
+        @Configurable
+        @Configurable.Comment({ "Dimensions locked by the Ancient Stargate and every Stargate above it." })
+        public String[] ancientStargate = { "minecraft:the_nether", "minecraft:the_end" };
+
+        @Configurable
+        @Configurable.Comment({ "Dimensions locked by the Draconic Stargate only." })
+        public String[] draconicStargate = {};
     }
 
     public static class AE2Configs {
