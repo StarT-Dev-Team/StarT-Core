@@ -5,9 +5,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
-import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
-import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
-import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
+import com.lowdragmc.lowdraglib2.syncdata.annotation.DescSynced;
+import com.lowdragmc.lowdraglib2.syncdata.annotation.Persisted;
 import com.startechnology.start_core.machine.dimensional_destabiliser.client.RiftRender;
 import lombok.Getter;
 
@@ -20,9 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import static com.startechnology.start_core.machine.dimensional_destabiliser.DestabiliserRift.*;
 
 public class DimensionalDestabiliserMachine extends WorkableElectricMultiblockMachine {
-
-    protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
-            DimensionalDestabiliserMachine.class, WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
 
     @DescSynced
     @Getter
@@ -46,11 +42,6 @@ public class DimensionalDestabiliserMachine extends WorkableElectricMultiblockMa
     public static MachineBuilder.ModelInitializer model(String casing, String overlay) {
         return GTMachineModels.createWorkableCasingMachineModel(new ResourceLocation(casing),
                 new ResourceLocation(overlay)).andThen(b -> b.addDynamicRenderer(RiftRender::new));
-    }
-
-    @Override
-    public ManagedFieldHolder getFieldHolder() {
-        return MANAGED_FIELD_HOLDER;
     }
 
     @Override
