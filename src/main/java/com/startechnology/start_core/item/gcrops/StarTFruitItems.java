@@ -19,7 +19,7 @@ public class StarTFruitItems {
 
     public static void createNeededProcessingItems(String id, int tier) {
         String cropId = id.equals("sheldonite") ? "cooperite" : id;
-        Material itemMaterial = GTMaterials.get(id);
+        Material itemMaterial = GTMaterials.get(cropId);
         String fruitResource = StarTStringUtils.snakeCaseToSentence(id);
 
         if (tier == 3) {

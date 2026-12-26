@@ -21,6 +21,7 @@ public class AE2Materials {
 
         Fluix = registerGTCEuMaterial("fluix")
                 .element(StarTElements.Fluix)
+                .gem()
                 .flags(GENERATE_LENS)
                 .iconSet(StarTMaterialIconSets.FLUIX)
                 .buildAndRegister();
