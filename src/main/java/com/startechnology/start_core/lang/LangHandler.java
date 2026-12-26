@@ -723,6 +723,8 @@ public class LangHandler {
         provider.add("gtceu.parallel_type.throughput_boosting", "- %dx from Throughput Boosting");
         provider.add("gtceu.parallel_type.bulk_processing", "- %dx from Bulk Processing");
         provider.add("gtceu.parallel_type.threading", "- %dx from Threading");
+        provider.add("start_core.recipe_modifier.cant_perform_at_min_parallel",
+                "Can't perform at min parallels, not enough inputs or output space");
         provider.add("gtceu.parallel_type.modular_combustion", "- %dx from Combustion Boosting");
         provider.add("gtceu.parallel_type.abyssal_harvester", "- %dx from Abyssal Stabilization");
 
