@@ -1,24 +1,24 @@
 package com.startechnology.start_core.materials.modification;
 
+import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Americium;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.EchoShard;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Fermium;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Neptunium;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.NetherStar;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.PlatinumGroupSludge;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.RareEarth;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Thorium;
 import static com.startechnology.start_core.materials.StarTMaterials.*;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 
-import static com.gregtechceu.gtceu.common.data.GTMaterials.Gold;
-import static com.gregtechceu.gtceu.common.data.GTMaterials.Netherite;
 import static com.startechnology.start_core.StarTCore.LOGGER;
 
-public class StarTLateMaterialModifications {
+public class ChangeMaterialFormulas {
 
     public static void register() {
-        GCropProcessingMaterials.register();
-        AlloyBlastModifications.modifyAlloyBlastCasingMaterials();
         applyCustomFormulas();
-
-        Netherite.setComponents(
-                new MaterialStack(Debris, 1),
-                new MaterialStack(Gold, 1));
     }
 
     private static void applyCustomFormulas() {
@@ -57,6 +57,16 @@ public class StarTLateMaterialModifications {
         changeFormula(SilverSulfate, "Ag2(SO4)");
         changeFormula(AcidicWater, "H2O*");
         changeFormula(HydroiodicAcid, "HI*");
+        changeFormula(Glowstone, "(Si(FeS2)5(CrAl2O3)Hg3)Au");
+        changeFormula(Netherite, "Nr");
+        changeFormula(NetherStar, "✧");
+        changeFormula(RareEarth, "?");
+        changeFormula(Thorium, "Th²³⁰");
+        changeFormula(Neptunium, "Np²³⁷");
+        changeFormula(Fermium, "Fm²⁵⁷");
+        changeFormula(Americium, "Am²⁴⁵");
+        changeFormula(PlatinumGroupSludge, "Pt?");
+        changeFormula(EchoShard, "Ec");
     }
 
     public static void changeFormula(Material material, String formula) {
@@ -64,6 +74,6 @@ public class StarTLateMaterialModifications {
             material.setFormula(formula);
             return;
         }
-        LOGGER.debug("Tried to give a null material the fomula %s!", formula);
+        LOGGER.debug("Tried to give a null material the formula {}!", formula);
     }
 }
