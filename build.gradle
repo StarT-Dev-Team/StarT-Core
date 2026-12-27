@@ -266,9 +266,9 @@ dependencies {
     modImplementation("curse.maven:project-red-integration-229045:6868148")
     modImplementation("curse.maven:project-red-transmission-478939:6868149")
     modImplementation("curse.maven:effortless-building-302113:7944965")
+    modImplementation("curse.maven:sgjourney-689083:10525989")
 
     modRuntimeOnly("dev.engine-room.flywheel:flywheel-forge-$project.minecraft_version:$project.flywheel_version")
-    modRuntimeOnly("curse.maven:sgjourney-689083:6390662")
     modRuntimeOnly("curse.maven:thermal-extra-573674:6474572")
     modRuntimeOnly("com.teamcofh:thermal_core:1.20.1-11.0.7+")
     modRuntimeOnly("curse.maven:thermal-foundation-222880:5443583")
