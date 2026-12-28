@@ -1,0 +1,91 @@
+name: Java Compile & Format Check
+
+on:
+  pull_request:
+    paths:
+      - "src/**/*.java"
+      - "**/*.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - "spotless/**"
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Compile & Check Formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
+
+    steps:
+      - name: Checkout PR merged into its base
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+      - name: Describe the pull request
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/lint-report"
+          git -c core.quotePath=off diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/lint-report/changed-files.txt"
+          jq -n --argjson pullRequest "$PR_NUMBER" --arg sourceCommit "$GITHUB_SHA" --arg root "$GITHUB_WORKSPACE" \
+            '{$pullRequest, $sourceCommit, $root}' > "$RUNNER_TEMP/lint-report/meta.json"
+          # Spotless only checks files that differ from origin/develop (ratchetFrom). Point that at the base of
+          # this PR, so that it reports exactly what the PR changes.
+          git update-ref refs/remotes/origin/develop HEAD^1
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          # javac stops listing problems after 100 by default
+          cat > "$RUNNER_TEMP/javac.gradle" <<'EOF'
+          allprojects {
+              tasks.withType(JavaCompile).configureEach {
+                  options.compilerArgs.addAll(['-Xmaxerrs', '5000', '-Xmaxwarns', '5000'])
+              }
+          }
+          EOF
+          code=0
+          # compileJava normally runs spotlessApply first, which would hide the formatting problems and shift
+          # the line numbers of the errors
+          ./gradlew compileJava -x spotlessApply --continue --console=plain \
+            --init-script "$RUNNER_TEMP/javac.gradle" 2>&1 | tee "$RUNNER_TEMP/lint-report/java.log" || code=$?
+          echo "$code" > "$RUNNER_TEMP/lint-report/java.exit"
+
+      - name: Run Spotless
+        run: |
+          set -o pipefail
+          git checkout -- .
+          code=0
+          ./gradlew spotlessApply --console=plain 2>&1 | tee "$RUNNER_TEMP/lint-report/spotless.log" || code=$?
+          echo "$code" > "$RUNNER_TEMP/lint-report/spotless.exit"
+          git -c core.quotePath=off diff --name-only | while IFS= read -r file; do
+            git diff --no-color --no-ext-diff -- "$file" | tail -n +3 | jq -cRs --arg path "$file" '{$path, diff: .}'
+          done > "$RUNNER_TEMP/lint-report/spotless.jsonl"
+
+      - name: Save output
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: ${{ runner.temp }}/lint-report
+          if-no-files-found: error
+          retention-days: 7
