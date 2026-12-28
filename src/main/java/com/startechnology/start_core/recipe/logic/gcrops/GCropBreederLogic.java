@@ -234,9 +234,9 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
                 .EUtV(GTValues.MV)
                 .buildRawRecipe();
 
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_BREEDER_RECIPES, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_BREEDER_RECIPES,
                 crossBreedingRecipe);
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_BREEDER_RECIPES, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_BREEDER_RECIPES,
                 selfFertilizationRecipe);
     }
 }

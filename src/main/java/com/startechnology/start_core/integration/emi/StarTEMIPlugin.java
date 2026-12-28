@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,9 @@ public class StarTEMIPlugin implements EmiPlugin {
                 !stack.hasNbt());
 
         CBMicroblockRecipes.register(registry);
+        if (ModList.get().isLoaded("chipped")) {
+            ChippedRecipes.register(registry);
+        }
         registerTraitDescriptions(registry);
     }
 

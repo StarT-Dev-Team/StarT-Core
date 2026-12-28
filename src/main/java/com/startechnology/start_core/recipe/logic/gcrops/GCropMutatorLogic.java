@@ -415,7 +415,7 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
 
             if (i >= 2) fullMutationRecipe.inputFluids(new FluidStack(validMutationFluidList.get(i - 2), 1000));
 
-            StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES, "gcrops",
+            StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES,
                     fullMutationRecipe.buildRawRecipe());
 
             ItemStack prodAuxMutatedSeed = new ItemStack(GCROP_MALFORMED.asItem());
@@ -435,7 +435,7 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
 
             if (i >= 2) prodAuxMutationRecipe.inputFluids(new FluidStack(validMutationFluidList.get(i - 2), 1000));
 
-            StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES, "gcrops",
+            StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES,
                     prodAuxMutationRecipe.buildRawRecipe());
 
             if (i > 1) {
@@ -471,10 +471,10 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
                         .EUtV(StarTGCropItems.tierVoltages.get(i))
                         .buildRawRecipe();
 
-                StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES, "gcrops",
+                StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES,
                         prodMutationRecipe);
 
-                StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES, "gcrops",
+                StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GCROP_MUTATOR_RECIPES,
                         auxMutationRecipe);
             }
         }

@@ -144,7 +144,7 @@ public class GenomeMixingLogic implements ICustomRecipeLogic {
                 .EUt(GTValues.V[GTValues.MV])
                 .buildRawRecipe();
 
-        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_MIXING, "gcrops",
+        StarTCustomLogicUtils.handleCustomRecipeLogicEMI(StarTRecipeTypes.GENOME_MIXING,
                 mixingRecipe);
     }
 }

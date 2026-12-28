@@ -31,7 +31,7 @@ public class GTRecipeModifiersMixin {
 
         if (maximumParallels < minimumParallels) {
             cir.setReturnValue(ModifierFunction
-                    .cancel(Component.translatable("gtceu.recipe_modifier.cant_perform_at_min_parallel")));
+                    .cancel(Component.translatable("start_core.recipe_modifier.cant_perform_at_min_parallel")));
         }
 
         if (maximumParallels == 1) {
