@@ -48,6 +48,7 @@ public class StarTMaterialModifications {
         TagPrefix.dust.setIgnored(Fluix, AEItems.FLUIX_DUST);
 
         TagPrefix.dust.setIgnored(Skystone, AEItems.SKY_DUST);
+        TagPrefix.gem.setIgnored(CertusQuartz, AEItems.CERTUS_QUARTZ_CRYSTAL);
 
         StarTMaterials.Hydronalium.getProperty(PropertyKey.ALLOY_BLAST)
                 .setRecipeProducer(new CustomAlloyBlastRecipeProducer(6, 16, -1));
