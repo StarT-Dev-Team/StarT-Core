@@ -121,6 +121,9 @@ public class StarTConfig {
         @Configurable
         @Configurable.Range(min = 32, max = 512)
         public int riftViewDistance = 128;
+      
+        @Configurable.Comment({ "Whether or not EMI/JEI pattern encoding uses universal circuits.", "Default: true" })
+        public boolean preferUniversalCircuits = true;
     }
 
     public enum RenderTierMode {
