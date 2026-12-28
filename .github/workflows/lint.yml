@@ -1,6 +1,13 @@
 name: Java Compile & Format Check
+run-name: "${{ inputs.pull_request && format('Manual check of PR #{0}', inputs.pull_request) || '' }}"
 
 on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Number of the pull request to check
+        required: true
+        type: number
   pull_request:
     paths:
       - "src/**/*.java"
@@ -12,9 +19,10 @@ on:
 permissions:
   contents: read
   packages: read
+  pull-requests: read
 
 concurrency:
-  group: lint-${{ github.event.pull_request.number }}
+  group: lint-${{ github.event.pull_request.number || inputs.pull_request }}
   cancel-in-progress: true
 
 jobs:
@@ -22,13 +30,22 @@ jobs:
     name: Compile & Check Formatting
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
 
     steps:
+      - name: Check whether the pull request comes from a fork
+        id: origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.repo.full_name)
+          if [ "$head" = "$GITHUB_REPOSITORY" ]; then fork=false; else fork=true; fi
+          echo "fork=$fork" >> "$GITHUB_OUTPUT"
+
       - name: Checkout PR merged into its base
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.pull_request && format('refs/pull/{0}/merge', inputs.pull_request) || '' }}
           fetch-depth: 2
           persist-credentials: false
 
@@ -40,20 +57,25 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+        with:
+          cache-read-only: true
 
       - name: Describe the pull request
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
         run: |
           mkdir -p "$RUNNER_TEMP/lint-report"
           git -c core.quotePath=off diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/lint-report/changed-files.txt"
-          jq -n --argjson pullRequest "$PR_NUMBER" --arg sourceCommit "$GITHUB_SHA" --arg root "$GITHUB_WORKSPACE" \
-            '{$pullRequest, $sourceCommit, $root}' > "$RUNNER_TEMP/lint-report/meta.json"
+          jq -n --argjson pullRequest "$PR_NUMBER" --arg headCommit "$(git rev-parse HEAD^2)" \
+            --arg sourceCommit "$(git rev-parse HEAD)" --arg root "$GITHUB_WORKSPACE" \
+            '{$pullRequest, $headCommit, $sourceCommit, $root}' > "$RUNNER_TEMP/lint-report/meta.json"
           # Spotless only checks files that differ from origin/develop (ratchetFrom). Point that at the base of
           # this PR, so that it reports exactly what the PR changes.
           git update-ref refs/remotes/origin/develop HEAD^1
 
       - name: Compile
+        env:
+          GITHUB_TOKEN: ${{ steps.origin.outputs.fork == 'false' && secrets.GH_PACKAGES_TOKEN || github.token }}
         run: |
           set -o pipefail
           # javac stops listing problems after 100 by default
@@ -72,6 +94,8 @@ jobs:
           echo "$code" > "$RUNNER_TEMP/lint-report/java.exit"
 
       - name: Run Spotless
+        env:
+          GITHUB_TOKEN: ${{ steps.origin.outputs.fork == 'false' && secrets.GH_PACKAGES_TOKEN || github.token }}
         run: |
           set -o pipefail
           git checkout -- .
