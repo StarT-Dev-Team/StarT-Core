@@ -13,19 +13,25 @@ import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
+import com.gregtechceu.gtceu.integration.xei.widgets.GTRecipeWidget;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
+import com.startechnology.start_core.api.machine.IStarTJadeDisplayable;
 import com.startechnology.start_core.api.reflector.FusionReflectorType;
 import com.startechnology.start_core.block.fusion.StarTFusionBlocks;
 import com.startechnology.start_core.machine.StarTMachineUtils;
 import com.startechnology.start_core.machine.parallel.StarTParallelHatches;
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-public class ReflectorFusionReactorMachine extends FusionReactorMachine {
+import java.util.function.Consumer;
+
+public class ReflectorFusionReactorMachine extends FusionReactorMachine implements IStarTJadeDisplayable {
 
     public static final OverclockingLogic FUSION_OC = OverclockingLogic.create(
             OverclockingLogic.PERFECT_HALF_DURATION_FACTOR, OverclockingLogic.PERFECT_HALF_VOLTAGE_FACTOR, true);
@@ -179,11 +185,26 @@ public class ReflectorFusionReactorMachine extends FusionReactorMachine {
         };
     }
 
-    public static void addEUToStartLabel(GTRecipe recipe, @NotNull WidgetGroup group) {
+    public static void addEUToStartLabel(GTRecipe recipe, @NotNull UIElement group) {
         var euToStart = recipe.data.getLong("eu_to_start");
         if (euToStart <= 0) return;
         FusionReactorMachine.addEUToStartLabel(recipe, group);
-        var last = (LabelWidget) group.widgets.get(group.widgets.size() - 1);
-        last.setSelfPositionY(group.getSizeHeight() - 8);
+        var children = group.getChildren();
+        var last = children.get(children.size() - 1);
+        int left = group instanceof GTRecipeWidget recipeWidget ? 3 - recipeWidget.getXOffset() : -8;
+        last.layout(layout -> layout.positionType(TaffyPosition.ABSOLUTE).left(left).topPercent(100).marginTop(-8));
+    }
+
+    @Override
+    public void writeJadeData(CompoundTag data) {
+        data.putInt("reflector_tier", reflectorType != null ? reflectorType.getTier() : 0);
+    }
+
+    @Override
+    public void appendJadeTooltip(CompoundTag data, Consumer<Component> tooltip) {
+        if (!data.contains("reflector_tier")) return;
+        int tier = data.getInt("reflector_tier");
+        if (tier <= 0) return;
+        tooltip.accept(Component.translatable("ui.start_core.fusion_reactor.reflector_tier_info", tier));
     }
 }

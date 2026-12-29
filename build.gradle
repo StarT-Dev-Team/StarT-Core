@@ -25,6 +25,7 @@ def useSnapshot = project.hasProperty("gtceu_snapshot") ? Boolean.parseBoolean(p
 ext.gtceuVersion = useSnapshot ? "${project.gtceu_version}-SNAPSHOT" : project.gtceu_version
 
 apply from: "$rootDir/gradle/scripts/spotless.gradle"
+apply from: "$rootDir/gradle/scripts/kubejs.gradle"
 
 java {
     sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
@@ -117,6 +118,15 @@ repositories {
         content {
             includeGroup 'com.gregtechceu.gtceu'
             includeGroup 'com.tterrag.registrate'
+            includeGroup 'appeng'
+            includeGroup 'com.lowdragmc.ldlib2'
+        }
+    }
+    maven {
+        name "expandiumSnapshots"
+        url "https://repo.expandium.net/snapshots"
+        content {
+            includeGroup 'com.lowdragmc.ldlib2'
         }
     }
     maven {
@@ -188,6 +198,25 @@ repositories {
     maven { url = "https://maven.covers1624.net" }
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
     maven { url = "https://maven.createmod.net" }
+
+    ivy {
+        name = "cursemavenGtmForkBackup"
+        url = "https://cursemaven.com/curse/maven"
+        patternLayout {
+            artifact "gregtech-modern-start-fork-1483344/${project.gtceu_curse_file_id}/gregtech-modern-start-fork-1483344-${project.gtceu_curse_file_id}.jar"
+        }
+        metadataSources { artifact() }
+        content { includeVersion 'com.gregtechceu.gtceu', "gtceu-st-$project.minecraft_version", gtceuVersion }
+    }
+    ivy {
+        name = "cursemavenAe2UelmBackup"
+        url = "https://cursemaven.com/curse/maven"
+        patternLayout {
+            artifact "ae2-uelm-1624366/${project.ae2_curse_file_id}/ae2-uelm-1624366-${project.ae2_curse_file_id}.jar"
+        }
+        metadataSources { artifact() }
+        content { includeVersion 'appeng', 'appliedenergistics2-forge', project.ae2_version }
+    }
 }
 
 dependencies {
@@ -202,17 +231,26 @@ dependencies {
     modCompileOnly("mezz.jei:jei-$project.minecraft_version-common-api:$project.jei_version") { transitive = false }
     modCompileOnly("dev.emi:emi-forge:$project.emi_version+$project.minecraft_version")
     modCompileOnly("dev.engine-room.flywheel:flywheel-forge-api-1.20.1:$project.flywheel_version")
+    modCompileOnly("curse.maven:chipped-456956:5813138") { transitive = false }
+    modCompileOnly("curse.maven:athena-841890:5176879") { transitive = false }
+    modCompileOnly("curse.maven:carry-on-274259:4882500") { transitive = false }
+    modCompileOnly("curse.maven:create-new-age-905861:6482827") { transitive = false }
+    modCompileOnly("curse.maven:ldlib-626676:8830518") { transitive = false }
+    modCompileOnly("curse.maven:oculus-581495:6020952")
 
     modImplementation("dev.ftb.mods:ftb-library-forge:2001.2.9")
     modImplementation("dev.ftb.mods:ftb-teams-forge:2001.3.1")
+    modImplementation("dev.ftb.mods:ftb-chunks-forge:2001.3.8")
     modImplementation("dev.ftb.mods:ftb-ultimine-forge:2001.1.8")
     modImplementation("com.gregtechceu.gtceu:gtceu-st-$project.minecraft_version:$gtceuVersion") { transitive = false }
-    modImplementation("com.lowdragmc.ldlib:ldlib-forge-$project.minecraft_version:$project.ldlib_version") { transitive = false }
+    modImplementation("com.lowdragmc.ldlib2:ldlib2-forge-$project.minecraft_version:$project.ldlib2_version") { transitive = false }
+    modRuntimeOnly("curse.maven:kotlin-for-forge-351264:5402061")
+    compileOnly("dev.vfyjxf:taffy:1.1.5")
     modImplementation("com.tterrag.registrate:Registrate:$project.registrate_version")
     modImplementation("dev.latvian.mods:kubejs-forge:$project.kubejs_version")
     modImplementation("curse.maven:architectury-api-419699:5137938")
     modImplementation("curse.maven:rhino-416294:6186971")
-    modImplementation("appeng:appliedenergistics2-forge:15.4.10")
+    modImplementation("appeng:appliedenergistics2-forge:$project.ae2_version")
     modImplementation("org.appliedenergistics:guideme:20.1.14")
     modImplementation("curse.maven:merequester-688367:5689932")
     modImplementation("curse.maven:jade-324717:6106101")
@@ -228,9 +266,9 @@ dependencies {
     modImplementation("curse.maven:project-red-integration-229045:6868148")
     modImplementation("curse.maven:project-red-transmission-478939:6868149")
     modImplementation("curse.maven:effortless-building-302113:7944965")
+    modImplementation("curse.maven:sgjourney-689083:10525989")
 
     modRuntimeOnly("dev.engine-room.flywheel:flywheel-forge-$project.minecraft_version:$project.flywheel_version")
-    modRuntimeOnly("curse.maven:sgjourney-689083:6390662")
     modRuntimeOnly("curse.maven:thermal-extra-573674:6474572")
     modRuntimeOnly("com.teamcofh:thermal_core:1.20.1-11.0.7+")
     modRuntimeOnly("curse.maven:thermal-foundation-222880:5443583")

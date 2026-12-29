@@ -13,17 +13,22 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.startechnology.start_core.api.StarTCreativeTab;
 import com.startechnology.start_core.data.StarTDimensionMarkers;
+import com.startechnology.start_core.data.dimensional_finder.StarTDimensionalFinderData;
 import com.startechnology.start_core.data.gcrops.StarTGCropData;
 import com.startechnology.start_core.data.gcrops.StarTTraitData;
+import com.startechnology.start_core.integration.sgjourney.StargateDimensionLock;
+import com.startechnology.start_core.integration.sgjourney.StargateForming;
 import com.startechnology.start_core.integration.ultimine.UltimineCreatePlugin;
 import com.startechnology.start_core.integration.ultimine.UltimineFramedBlocksPlugin;
+import com.startechnology.start_core.integration.xei.StarTMaterialInfoWidget;
 import com.startechnology.start_core.item.StarTItems;
+import com.startechnology.start_core.item.claw.StarTClawKeyMappings;
+import com.startechnology.start_core.item.claw.StarTClawRecipes;
 import com.startechnology.start_core.item.curios.LucinducerCurioItem;
 import com.startechnology.start_core.lang.LangHandler;
 import com.startechnology.start_core.machine.StarTMachines;
 import com.startechnology.start_core.machine.abyssal_containment.StarTAbyssalContainmentMachine;
 import com.startechnology.start_core.materials.StarTMaterials;
-import com.startechnology.start_core.materials.modification.StarTLateMaterialModifications;
 import com.startechnology.start_core.materials.modification.StarTMaterialModifications;
 import com.startechnology.start_core.recipe.StarTParallelTypes;
 import com.startechnology.start_core.recipe.StarTRecipeCategories;
@@ -71,10 +76,14 @@ public class StarTCore {
 
         StarTTraitData.init();
         StarTGCropData.init();
+        StarTDimensionalFinderData.init();
 
         StarTCreativeTab.init();
+        StarTClawKeyMappings.init();
         START_REGISTRATE.creativeModeTab(() -> StarTCreativeTab.START_CORE);
         START_REGISTRATE.addDataGenerator(ProviderType.LANG, LangHandler::init);
+
+        StarTClawRecipes.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
@@ -92,6 +101,11 @@ public class StarTCore {
         // If we want to use annotations to register event listeners,
         // we need to register our object like this!
         MinecraftForge.EVENT_BUS.register(this);
+
+        if (ModList.get().isLoaded("sgjourney")) {
+            MinecraftForge.EVENT_BUS.register(StargateDimensionLock.class);
+            MinecraftForge.EVENT_BUS.register(StargateForming.class);
+        }
 
         UltimineCreatePlugin.init();
         UltimineFramedBlocksPlugin.init();
@@ -120,7 +134,10 @@ public class StarTCore {
         CuriosApi.registerCurio(StarTItems.TOOL_DREAM_COPY_ITEM.asItem(), new LucinducerCurioItem());
     }
 
-    private void clientSetup(final FMLClientSetupEvent event) {}
+    private void clientSetup(final FMLClientSetupEvent event) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> event.enqueueWork(StarTCoreClient::registerItemProperties));
+    }
 
     // You MUST have this for custom materials.
     // Remember to register them not to GT's namespace, but your own.
@@ -130,13 +147,14 @@ public class StarTCore {
 
     // As well as this.
     private void addMaterials(MaterialEvent event) {
-        StarTMaterialModifications.register();
         StarTMaterials.register();
+
+        StarTMaterialInfoWidget.init();
     }
 
     // This is optional, though.
     private void modifyMaterials(PostMaterialEvent event) {
-        StarTLateMaterialModifications.register();
+        StarTMaterialModifications.register();
     }
 
     private void registerDimensionalMarkers(GTCEuAPI.RegisterEvent<ResourceLocation, DimensionMarker> event) {

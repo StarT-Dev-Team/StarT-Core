@@ -220,6 +220,13 @@ public class LangHandler {
 
         provider.add("start_core.multiblock.pattern.error.reflector", "§cAll fusion reflectors must be the same§r");
         provider.add("start_core.recipe.min_reflector_tier", "Min. Reflector Tier: §bT%d§r");
+        provider.add("start_core.recipe.reflector.tier", "Reflector Tier: %1$s/%2$s");
+        multiLang(provider, "start_core.recipe.reflector.min", "Min: %1$s (%2$s)",
+                "Reflector: %3$s (%4$s)");
+        multiLang(provider, "start_core.recipe.reflector.tooltip", "Left click to select the next reflector",
+                "Right click to select the previous reflector", "Middle click to reset the reflector");
+        provider.add("start_core.recipe.oc.duration.reflector", "Reflector Speed: %s");
+        provider.add("start_core.recipe.oc.usage.reflector", "Reflector Usage: %s");
         provider.add("start_core.machine.reflector.tooltip_reflector_tier", "Tier §bT{0}§r");
         provider.add("ui.start_core.fusion_reactor.reflector_tier_info", "Reflector Tier: §bT{0}§r");
 
@@ -277,8 +284,6 @@ public class LangHandler {
         provider.add("start_core.machine.dream_link.lucinducer.name", "Lucinducer§o Copied Network §6{0}");
         provider.add("start_core.machine.dream_link.copy_network", "Saved network to Lucinducer");
         provider.add("start_core.machine.dream_link.set_network", "Applied network from Lucinducer");
-        provider.add("config.jade.plugin_start_core.dream_link_network_info",
-                "[Star Technology] Dream-Link Network Info");
         provider.add("start_core.dream_link.cover.tooltip",
                 "§7Supplies §f2§eA §f%d (%s§f) §7from the Dream-Network as a cover");
         provider.add("start_core.machine.dream_link_tower.line", "§d§lDream-Link Node");
@@ -355,16 +360,11 @@ public class LangHandler {
                 "§7Provides §fPercentage to nMK §7indicators for each heating fluid temperature cap.");
         provider.add("block.start_core.hellforge_rm", "Has §eBatching");
         provider.add("ui.start_core.hellforge_crucible", "§6Crucible Temp: §c{0}MK");
-        provider.add("config.jade.plugin_start_core.hellforge_heat_info", "[Star Technology] Hell Forge Crucible Temp");
-        provider.add("config.jade.plugin_start_core.abyssal_harvester_info",
-                "[Star Technology] Abyssal Harvester Entropy");
 
         provider.add("start_core.redstone_hatch.d0",
                 "Provides access to redstone indicators for multiblock automation");
         provider.add("start_core.redstone_hatch.d1", "§6Functionality depends on the multiblock to interface with");
         provider.add("start_core.redstone_interface.select", "Select Redstone Indicator");
-        provider.add("config.jade.plugin_start_core.variadic_redstone_info",
-                "[Star Technology] Variadic Redstone Information");
         provider.add("ui.start_core.redstone_signal", "§6Redstone Level: §c{0}");
         provider.add("ui.start_core.indicator", "§dIndicator: §f%s");
 
@@ -404,8 +404,6 @@ public class LangHandler {
         provider.add("ui.start_core.vcrc.vacuum_status.full_vacuum", "Full Vacuum");
         provider.add("ui.start_core.vcrc.vacuum_status.pressure_loss", "Pressure Loss");
         provider.add("ui.start_core.vcrc.vacuum_status.idle", "Idle");
-        provider.add("config.jade.plugin_start_core.vacuum_chemical_reaction_chamber_info",
-                "[Star Technology] Vacuum Chemical Reaction Chamber Info");
         provider.add("start_core.multiblock.pattern.error.vacuumpump", "§cAll vacuum pumps must be the same§r");
 
         provider.add("start_core.machine.sterile_hatch.tooltip",
@@ -445,6 +443,7 @@ public class LangHandler {
         provider.add("item.start_core.mechanical_memory_card.tooltip.supported", " - §b%s");
 
         provider.add("gui.start_core.tooltips.fluid_output_hatches", "Fluid Output Hatches");
+        provider.add("gui.start_core.tooltips.me_pattern_buffers", "ME Pattern Buffers");
 
         provider.add("start_core.mechanical_memory_card.copy_settings", "Saved settings to Mechanical Memory Card");
         provider.add("start_core.mechanical_memory_card.paste_settings",
@@ -567,7 +566,6 @@ public class LangHandler {
                 "These are the available multiblock types which can be linked with this terminal to enable their functionality.");
         provider.add("config.jade.plugin_start_core.modular_interface_hatch_part_machine",
                 "[Star Technology] Modular Interface Information");
-        provider.add("config.jade.plugin_start_core.fusion_reactor_info", "[Star Technology] Fusion Reactor Info");
 
         provider.add("variadic.start_core.indicator.default", "Click here to select (if any)");
         provider.add("variadic.start_core.description.default",
@@ -591,9 +589,9 @@ public class LangHandler {
                 "§7Each §6K.O.M.A.R.U§7 has the ability to store 4 Advanced Modules and 20 Basic Modules. Each Basic Module is overclocked to 1/64th of the amperage input up to §f64§eA§7. Each Advanced Module is overclocked to 1/16th of the amperage input up to §f256§eA§7. To achieve this §6K.O.M.A.R.U§7 accepts §dLaser Hatches§7.");
         provider.add("block.start_core.komaru.paginated2.3", "§d§lFaetic Scaling");
         provider.add("block.start_core.komaru.paginated2.4",
-                "§7Compromised of the product of §dFaetic Scaling§7 and §9Modular Efficiency§7 where:");
+                "§7Comprised of the product of §dFaetic Power§7 and §9Modular Efficiency§7 where:");
         provider.add("block.start_core.komaru.paginated2.5",
-                "    §dFaetic Scaling§7 = 1.025 ^ ([Number of Basic Modules] + 3 * [Number of Advanced Modules])");
+                "    §dFaetic Power§7 = 1.025 ^ ([Number of Basic Modules] + 3 * [Number of Advanced Modules])");
         provider.add("block.start_core.komaru.paginated2.6",
                 "    §9Modular Efficiency§7 = 0.99 ^ ([Number of Basic Modules]) * 0.98 ^ ([Number of Advanced Modules])");
 
@@ -640,11 +638,6 @@ public class LangHandler {
         provider.add("variadic.start_core.indicator.komaru.fae_scaling", "Ratio of §dFae Scaling §rto §e%s");
         provider.add("variadic.start_core.description.komaru.fae_scaling",
                 "A clamped value between 0-15 of (current Fae Scaling / %s) * 15");
-
-        provider.add("start_core.parallel_hatch.max_parallel", "Maximum Allowed Parallels");
-        provider.add("start_core.parallel_hatch.min_parallel", "Minimum Allowed Parallels");
-        provider.add("start_core.parallel_hatch.jade_min_parallel", "Requires at least %d Recipes in Parallel");
-        provider.add("config.jade.plugin_start_core.min_parallel", "[Star Technology] Minimum Parallel Info");
 
         provider.add("variadic.start_core.indicator.vcrc.vac_to_capacity", "Percentage to Vac%% Capacity");
         provider.add("variadic.start_core.description.vcrc.vac_to_capacity",
@@ -718,7 +711,6 @@ public class LangHandler {
         provider.add("solar.start_core.solar_machine.avg_dura_tooltip", "§dAverage Durability:§f %s");
         provider.add("solar.start_core.solar_machine.is_cooled_tooltip", "§3Actively cooled");
         provider.add("solar.start_core.solar_machine.is_not_cooled_tooltip", "§1Not actively cooled");
-        provider.add("config.jade.plugin_start_core.solar_machine_info", "[Star Technology] Solar Panel/Array Entropy");
 
         provider.add("variadic.start_core.indicator.solar_machine.temp", "Percentage to %s K");
         provider.add("variadic.start_core.description.solar_machine.temp",
@@ -731,6 +723,8 @@ public class LangHandler {
         provider.add("gtceu.parallel_type.throughput_boosting", "- %dx from Throughput Boosting");
         provider.add("gtceu.parallel_type.bulk_processing", "- %dx from Bulk Processing");
         provider.add("gtceu.parallel_type.threading", "- %dx from Threading");
+        provider.add("start_core.recipe_modifier.cant_perform_at_min_parallel",
+                "Can't perform at min parallels, not enough inputs or output space");
         provider.add("gtceu.parallel_type.modular_combustion", "- %dx from Combustion Boosting");
         provider.add("gtceu.parallel_type.abyssal_harvester", "- %dx from Abyssal Stabilization");
 
@@ -740,8 +734,7 @@ public class LangHandler {
         provider.add("start_core.bulking.forced", "Forced bulking: ");
         provider.add("start_core.bulking.type", "Bulking type: ");
         provider.add("ui.start_core.bulking.type", "Bulking type: %s");
-        provider.add("config.jade.plugin_start_core.bulking_info", "[Star Technology] Bulking Info");
-        provider.add("config.jade.plugin_start_core.forced_bulking", "Forced Bulking %s");
+        provider.add("ui.start_core.bulking.forced_bulking", "Forced Bulking %s");
 
         provider.add("start_core.util.enabled", "§aEnabled§r");
         provider.add("start_core.util.disabled", "§4Disabled§r");
@@ -774,5 +767,227 @@ public class LangHandler {
         provider.add("gtceu.parallel_type.compound_generator", "- %dx from Compound Generation");
 
         provider.add("gtceu.solar_panel_replacement", "Solar Panel Replacement");
+
+        provider.add("gtceu.dimensional_finder", "Dimensional Finder");
+        provider.add("behaviour.start_core.coordinate_crystal.not_engraved",
+                "§7Not yet engraved with a dimensional address");
+        provider.add("behaviour.start_core.coordinate_crystal.address", "§7Address: §b%s");
+        provider.add("behaviour.start_core.coordinate_crystal.target_dimension", "§7Points towards: §a%s");
+        provider.add("behaviour.start_core.coordinate_crystal.target_object", "§7Points towards: §6%s");
+        provider.add("behaviour.start_core.coordinate_crystal.sector", "§8Sector: %s");
+        provider.add("behaviour.start_core.coordinate_crystal.unknown_dimension", "Unknown Dimension");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.vortex", "Spatial Vortex");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.object_of_interest", "Object of Interest");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.turbulence", "Subspace Turbulence");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.gravity_well", "Gravity Well");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.rift_echo", "Rift Echo");
+        provider.add("behaviour.start_core.coordinate_crystal.kind.unknown", "Unknown Anomaly");
+
+        provider.add("behaviour.start_core.coordinate_crystal.jei.empty_input",
+                "§7An empty Coordinate Crystal");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.fresh_start_info",
+                "§7Starts navigation from a random endpoint in the dimensional star map");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.output_header",
+                "§bEngraved Coordinate Crystal");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.output_cycle_info",
+                "§7Navigates 1 coordinate per cycle until reaching a dimensional anomaly or the final coordinate");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.output_fail_info",
+                "§7If a dead-end anomaly is reached, outputs the traversed path for rewinding");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.output_win_info",
+                "§7If the goal coordinate is reached, runs 1 extra cycle to engrave the shortest true address");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.rewind_consumed_info",
+                "§7Consumed at the start of the rewind run to engrave the new path");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.rewind_ref_header",
+                "§6Failed Engraved Coordinate Crystal (Not Consumed)");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.rewind_ref_info1",
+                "§7Select the number of rewind steps (k) in the Dimensional Finder GUI");
+        provider.add("behaviour.start_core.coordinate_crystal.jei.rewind_ref_info2",
+                "§7Starts k coordinates back on this crystal's path and excludes the failed path");
+
+        provider.add("dimension.start_core.abydos", "Abydos");
+        provider.add("dimension.start_core.the_nether", "The Nether");
+        provider.add("dimension.start_core.the_end", "The End");
+        provider.add("dimension.start_core.overworld", "Overworld");
+
+        provider.add("ui.start_core.dimensional_finder.rewind", "§7Rewind Coordinates: ");
+        provider.add("ui.start_core.dimensional_finder.rewind.hover",
+                "Adjust how many coordinates to go back on a failed crystal");
+        provider.add("ui.start_core.dimensional_finder.rewind_error",
+                "§cRewind of %s exceeds crystal path length (%s)");
+        provider.add("ui.start_core.dimensional_finder.rewind_dead_end",
+                "§cRewinding %s coordinates leads to a dead end");
+        provider.add("ui.start_core.dimensional_finder.target", "§7Target: §b%s");
+        provider.add("ui.start_core.dimensional_finder.phase.shortest",
+                "§aPhase: Identifying the shortest address");
+        provider.add("ui.start_core.dimensional_finder.phase.navigating",
+                "§ePhase: Navigating the dimensional star map (Cycle %s)");
+        provider.add("ui.start_core.dimensional_finder.current_path", "§7Path: §f%s");
+
+        provider.add("gtceu.heat_chamber", "Heat Chamber");
+        provider.add("start_core.recipe.min_temp", "Min Temperature: §e%s K§r");
+        provider.add("ui.start_core.heat_chamber.status", "Status: %s");
+        provider.add("ui.start_core.heat_chamber.temperature", "Temperature: %s");
+        provider.add("ui.start_core.heat_chamber.target_temperature", "Target Temperature: %s");
+        provider.add("ui.start_core.heat_chamber.rate", "Rate: %s");
+        provider.add("ui.start_core.heat_chamber.status.idle", "Idle");
+        provider.add("ui.start_core.heat_chamber.status.heating", "Heating");
+        provider.add("ui.start_core.heat_chamber.status.working", "Working");
+        provider.add("ui.start_core.heat_chamber.status.cooling", "Cooling");
+        provider.add("variadic.start_core.indicator.heat_chamber.temp_to_target",
+                "Percentage to Target Temperature");
+        provider.add("variadic.start_core.description.heat_chamber.temp_to_target",
+                "A clamped value between 0-15 of the progress from base temperature to target recipe temperature");
+
+        provider.add("item.start_core.claw_of_law.mode.none", "None");
+        provider.add("item.start_core.claw_of_law.mode.pickaxe", "Pickaxe");
+        provider.add("item.start_core.claw_of_law.mode.axe", "Axe");
+        provider.add("item.start_core.claw_of_law.mode.shovel", "Shovel");
+        provider.add("item.start_core.claw_of_law.mode.hoe", "Hoe");
+        provider.add("item.start_core.claw_of_law.mode.saw", "Saw");
+        provider.add("item.start_core.claw_of_law.mode.screwdriver", "Screwdriver");
+        provider.add("item.start_core.claw_of_law.mode.wrench", "Wrench");
+        provider.add("item.start_core.claw_of_law.mode.soft_mallet", "Soft Mallet");
+        provider.add("item.start_core.claw_of_law.mode.hard_hammer", "Hammer");
+        provider.add("item.start_core.claw_of_law.mode.crowbar", "Crowbar");
+        provider.add("item.start_core.claw_of_law.mode.wire_cutter", "Wire Cutter");
+        provider.add("item.start_core.claw_of_law.mode.knife", "Knife");
+        provider.add("item.start_core.claw_of_law.mode.sword", "Sword");
+        multiLang(provider, "item.start_core.claw_of_law.tooltip.description",
+                "§6§lOne Claw to Rule Them All",
+                "§7One Claw to dig them, one Claw to bash them all",
+                "§7and in your pocket bind them.",
+                "§7The §dLaw§7 came later, from the first block that argued.");
+        provider.add("item.start_core.claw_of_law.tooltip.mode", "Mode: %s");
+        provider.add("item.start_core.claw_of_law.tooltip.action_cost",
+                "§aCost per Action: §f%s EU (%s§f)");
+        multiLang(provider, "item.start_core.claw_of_law.tooltip.hotkey",
+                "§7Press %1$s§7 for the fitting or next tool.",
+                "§7Press %2$s§7 + %1$s§7 for the previous one.",
+                "§7Hold %1$s§7 to open the selection menu.");
+        provider.add("key.start_core.claw_cycle", "Cycle Claw Mode");
+
+        provider.add("start.multiblock_contest.1M.top_5",
+                "§7Made by Multiblock Genius %s§7 for the 1 million downloads Multiblock Contest");
+        provider.add("start.multiblock_contest.1M.top_10",
+                "§7Made by Multiblock Architect %s§7 for the 1 million downloads Multiblock Contest");
+        provider.add("start.multiblock_contest.1M.top_15",
+                "§7Made by Multiblock Engineer %s§7 for the 1 million downloads Multiblock Contest");
+        provider.add("start.multiblock_contest.1M.top_20",
+                "§7Made by Multiblock Designer %s§7 for the 1 million downloads Multiblock Contest");
+        provider.add("start.multiblock_contest.1M.top_25",
+                "§7Made by Multiblock Specialist %s§7 for the 1 million downloads Multiblock Contest");
+
+        multiLang(provider, "start_core.machine.dreeam.tooltip",
+                "§7Carries energy between dimensions along a runic channel to a linked partner machine.",
+                "§bTransfer Information:",
+                "§7Laser Target Hatches make it a transmitter. Laser Source Hatches make it a receiver. Use one hatch type per machine.",
+                "§7The machine sends energy one way at §d1:1 §7and consumes §d1% §7of it.",
+                "§eLink Information:",
+                "§7Place one Quantum Entangled Singularity from a pair in each DREEAM to link them.",
+                "§7The singularity stays locked while the machine runs.",
+                "§7Both machines must be loaded to transfer energy.");
+        provider.add("start_core.machine.dreeam.role.none", "§cNo laser hatches");
+        provider.add("start_core.machine.dreeam.role.transmitter", "§bTransmitter");
+        provider.add("start_core.machine.dreeam.role.receiver", "§aReceiver");
+        provider.add("start_core.machine.dreeam.role.mixed", "§cSource and target hatches cannot share a machine");
+        provider.add("start_core.machine.dreeam.slot_locked", "§7The singularity stays locked while the machine runs");
+        provider.add("start_core.machine.dreeam.state.unlinked", "§6Singularity slot empty");
+        provider.add("start_core.machine.dreeam.state.waiting", "§6Waiting for partner");
+        provider.add("start_core.machine.dreeam.state.linked", "§dLinked");
+        provider.add("start_core.machine.dreeam.state.same_role", "§cPartner has the same role");
+        provider.add("start_core.machine.dreeam.state.too_many", "§cMore than two machines share this link");
+        provider.add("start_core.machine.dreeam.buffer", "§7Energy Buffer: %s §7EU");
+        provider.add("start_core.machine.dreeam.role.hover",
+                "The laser hatches decide the role. Target hatches transmit and source hatches receive.");
+        provider.add("start_core.machine.dreeam.state.hover",
+                "Shows whether a machine with the matching singularity is linked to this one.");
+        provider.add("start_core.machine.dreeam.output_per_sec.hover",
+                "EU sent to the linked machine in the last second, shown per tick.");
+        provider.add("start_core.machine.dreeam.input_per_sec.hover",
+                "EU received from the linked machine in the last second, shown per tick.");
+        provider.add("start_core.machine.dreeam.buffer.hover", "EU stored in the laser hatches of this machine.");
+        provider.add("start_core.machine.dreeam.slot_locked.hover",
+                "Pause the machine with a soft mallet or break the structure to change the singularity.");
+        provider.add("start_core.machine.dreeam.slot.hover",
+                "Holds one Quantum Entangled Singularity. Put its partner in the linked machine.");
+
+        provider.add("variadic.start_core.indicator.runic_circuitry.required_lens", "Required §dLens Color§r");
+        provider.add("variadic.start_core.description.runic_circuitry.required_lens",
+                "Outputs signal 1-15 matching the required dyed lens (Orange=1 through Black=15; 0 when inactive)");
+        provider.add("ui.start_core.runic_circuitry.required_lens", "Required Lens: %s §7(Signal: §f%s§7)");
+        provider.add("ui.start_core.runic_circuitry.next_lens", "Next Required Lens: %s §7(Signal: §f%s§7)");
+        provider.add("ui.start_core.runic_circuitry.active_lens", "Active Craft Lens: %s");
+        provider.add("start_core.machine.runic_circuitry.error.missing_lens", "Missing required %s lens");
+        provider.add("start_core.machine.runic_circuitry.error.wrong_lens",
+                "Wrong or extra lens in input bus (requires %s)");
+
+        provider.add("config.jade.plugin_start_core.machine_display", "[Star Technology] Machine Diagnostic Display");
+
+        provider.add("start_core.dimension_lock.requires", "Requires %s or higher");
+    }
+
+    /**
+     * Returns the sub-key consisting of the given key plus the given index.<br>
+     * E.g.,<br>
+     *
+     * <pre>
+     * <code>getSubKey("terminal.fluid_prospector.tier", 0)</code>
+     * </pre>
+     *
+     * returns the <code>String</code>:
+     *
+     * <pre>
+     * <code>
+     * "terminal.fluid_prospector.tier.0"</code>
+     * </pre>
+     *
+     * @param key   Base key of the sub-key.
+     * @param index Index of the sub-key.
+     * @return Sub-key consisting of key and index.
+     */
+    protected static String getSubKey(String key, int index) {
+        return key + "." + index;
+    }
+
+    /**
+     * Registers multiple values under the same key with a given provider.<br>
+     * <br>
+     * For example, a cumbersome way to add translations would be the following:<br>
+     *
+     * <pre>
+     * <code>provider.add("terminal.fluid_prospector.tier.0", "radius size 1");
+     * provider.add("terminal.fluid_prospector.tier.1", "radius size 2");
+     * provider.add("terminal.fluid_prospector.tier.2", "radius size 3");</code>
+     * </pre>
+     *
+     * Instead, <code>multiLang</code> can be used for the same result:
+     *
+     * <pre>
+     * <code>multiLang(provider, "terminal.fluid_prospector.tier", "radius size 1", "radius size 2", "radius size 3");</code>
+     * </pre>
+     *
+     * In situations requiring a large number of generated translations, the
+     * following could be used instead, which
+     * generates translations for 100 tiers:
+     *
+     * <pre>
+     * <code>multiLang(provider, "terminal.fluid_prospector.tier", IntStream.of(100)
+     *                 .map(i -> i + 1)
+     *                 .mapToObj(Integer::toString)
+     *                 .map(i -> "radius size " + i)
+     *                 .toArray(String[]::new));</code>
+     * </pre>
+     *
+     * @param provider The provider to add to.
+     * @param key      Base key of the key-value-pairs. The real key for each
+     *                 translation will be appended by ".0" for
+     *                 the first, ".1" for the second, etc. This ensures that the
+     *                 keys are unique.
+     * @param values   All translation values.
+     */
+    protected static void multiLang(RegistrateLangProvider provider, String key, String... values) {
+        for (var i = 0; i < values.length; i++) {
+            provider.add(getSubKey(key, i), values[i]);
+        }
     }
 }

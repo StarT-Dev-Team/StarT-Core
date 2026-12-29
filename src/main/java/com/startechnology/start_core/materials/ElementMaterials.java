@@ -220,7 +220,6 @@ public class ElementMaterials {
                 .iconSet(MAGNETIC)
                 .flags(GENERATE_LONG_ROD, IS_MAGNETIC)
                 .arcSmeltInto(Dysprosium)
-                .oreSmeltInto(Dysprosium)
                 .buildAndRegister();
 
         Echo = registerGTCEuMaterial("echo_r")

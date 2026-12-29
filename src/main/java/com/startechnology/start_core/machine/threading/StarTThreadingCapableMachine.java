@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockDisplayText;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.pattern.util.PatternMatchContext;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
@@ -15,31 +16,31 @@ import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.lowdragmc.lowdraglib.syncdata.AccessorOp;
-import com.lowdragmc.lowdraglib.syncdata.accessor.CustomObjectAccessor;
-import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
-import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
-import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
-import com.lowdragmc.lowdraglib.syncdata.payload.FriendlyBufPayload;
-import com.lowdragmc.lowdraglib.syncdata.payload.ITypedPayload;
+import com.gregtechceu.gtceu.syncdata.GTRecipePayload;
+import com.lowdragmc.lowdraglib2.compat.network.StreamCodec;
+import com.lowdragmc.lowdraglib2.syncdata.annotation.DescSynced;
+import com.lowdragmc.lowdraglib2.syncdata.annotation.Persisted;
 import com.startechnology.start_core.recipe.StarTParallelTypes;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import lombok.Getter;
-
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.ByteArrayTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMachine {
-
-    protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
-            StarTThreadingCapableMachine.class,
-            WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
 
     @Getter
     private final HashMap<String, StarTThreadingStatsPredicate.ThreadingStatsBlockTracker> stats;
@@ -83,7 +84,7 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     @Persisted
     @DescSynced
     @Getter
-    private List<ThreadedRecipeExecution> activeThreads;
+    private @NotNull List<ThreadedRecipeExecution> activeThreads;
     protected TickableSubscription threadTickableSubscription;
 
     public StarTThreadingCapableMachine(IMachineBlockEntity holder, Object... args) {
@@ -107,6 +108,11 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
         this.efficiency = 0;
         this.parallels = 0;
         this.threading = 0;
+    }
+
+    @Override
+    protected @NotNull RecipeLogic createRecipeLogic(Object @NotNull... args) {
+        return new ThreadingRecipeLogic(this);
     }
 
     public void ensureAssignment() {
@@ -302,7 +308,7 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     }
 
     public void updateStats() {
-        if (this.getLevel().isClientSide) {
+        if (isRemote()) {
             return;
         }
 
@@ -327,14 +333,14 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
         int speedPoints = getEffectiveDurationReduction();
         double amountSpdMark = (double) speedPoints / spdPointsPerMark;
         double timesDurationHalved = (-1 + Math.sqrt(1 + 8 * amountSpdMark)) / 2; // to reach each halving you need sum
-                                                                                  // of that metric, example 6 points
-                                                                                  // for 1/8, 6 = sum(3), 1/8 = 2^-3
+        // of that metric, example 6 points
+        // for 1/8, 6 = sum(3), 1/8 = 2^-3
         return Math.pow(2, -1 * timesDurationHalved);
     }
 
     private double calculateEnergyMultiplier() {
         int effPointsPerMark = 30; // 1 more thread worth of efficiency per 30 points (linearly scales efficiency to get
-                                   // threads since EUt cost scales linearly)
+        // threads since EUt cost scales linearly)
         int efficiencyPoints = getEffectivePowerReduction();
         return (double) effPointsPerMark / (effPointsPerMark + efficiencyPoints);
     }
@@ -346,7 +352,7 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
             double durationMultiplier = controller.calculateDurationMultiplier();
             double energyMultiplier = controller.calculateEnergyMultiplier();
 
-            double finalDurationMultiplier = durationMultiplier * Math.sqrt((int) parallels);
+            double finalDurationMultiplier = durationMultiplier * Math.sqrt(parallels);
 
             return ModifierFunction.builder()
                     .modifyAllContents(ContentModifier.multiplier(parallels))
@@ -397,7 +403,7 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     public void onLoad() {
         super.onLoad();
 
-        if (getLevel().isClientSide) {
+        if (isRemote()) {
             return;
         }
 
@@ -415,7 +421,7 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     }
 
     @Override
-    public void addDisplayText(List<Component> textList) {
+    public void addDisplayText(@NotNull List<Component> textList) {
         super.addDisplayText(textList);
 
         if (isFormed()) {
@@ -454,46 +460,44 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
         }
     }
 
-    private List<GTRecipe> findThreadedRecipes() {
-        int maxThreads = getEffectiveThreads();
-        if (maxThreads < 1 || recipeLogic == null) {
-            return List.of();
-        }
-
-        int availableThreads = maxThreads - (activeThreads != null ? activeThreads.size() : 0);
-        if (availableThreads <= 0) {
-            return List.of();
-        }
-
+    private Set<GTRecipe> findAllowedThreadingRecipes() {
         var recipeType = recipeLogic.machine.getRecipeType();
+        var excludedIds = new HashSet<>(activeThreads.size() + 1);
 
-        Set<ResourceLocation> excludedIds = new HashSet<>(maxThreads + 4);
-
-        GTRecipe lastRecipe = recipeLogic.getLastRecipe();
+        var lastRecipe = recipeLogic.getLastRecipe();
         if (lastRecipe != null) {
             excludedIds.add(lastRecipe.getId());
         }
 
-        if (activeThreads != null && !activeThreads.isEmpty()) {
-            for (ThreadedRecipeExecution thread : activeThreads) {
-                GTRecipe r = thread.recipe;
-                if (r != null) {
-                    excludedIds.add(r.getId());
-                }
-            }
+        for (var thread : activeThreads) {
+            if (thread.recipe == null) continue;
+            excludedIds.add(thread.recipe.getId());
         }
 
-        Set<GTRecipe> allMatches = recipeType.getLookup().findRecipeCollisions(recipeLogic.machine);
-        if (allMatches == null || allMatches.isEmpty()) {
+        var allMatches = recipeType.getLookup().findRecipeCollisions(recipeLogic.machine);
+        if (allMatches == null) {
+            return Collections.emptySet();
+        }
+
+        allMatches.removeIf(recipe -> recipe == null || excludedIds.contains(recipe.getId()));
+        return allMatches;
+    }
+
+    private List<GTRecipe> findThreadedRecipes() {
+        var maxThreads = getEffectiveThreads();
+        if (maxThreads < 1 || recipeLogic == null) {
             return List.of();
         }
 
-        List<GTRecipe> result = new ArrayList<>(Math.min(availableThreads, allMatches.size()));
-        for (GTRecipe candidate : allMatches) {
-            if (candidate == null) continue;
-            ResourceLocation id = candidate.getId();
-            if (excludedIds.contains(id)) continue;
+        var availableThreads = maxThreads - activeThreads.size();
+        if (availableThreads <= 0) {
+            return List.of();
+        }
 
+        var allMatches = findAllowedThreadingRecipes();
+
+        var result = new ArrayList<GTRecipe>(Math.min(availableThreads, allMatches.size()));
+        for (GTRecipe candidate : allMatches) {
             if (canConsumeRecipeInputs(candidate)) {
                 result.add(candidate);
                 if (result.size() >= availableThreads) break;
@@ -517,11 +521,11 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     }
 
     private void tickThreads() {
-        if (!this.isWorkingEnabled() || this.getLevel().isClientSide || !isFormed()) {
+        if (!this.isWorkingEnabled() || isRemote() || !isFormed()) {
             return;
         }
 
-        if (activeThreads != null && !activeThreads.isEmpty()) {
+        if (!activeThreads.isEmpty()) {
             List<ThreadedRecipeExecution> completedThreads = new ArrayList<>();
 
             for (ThreadedRecipeExecution thread : activeThreads) {
@@ -561,17 +565,13 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
         }
 
         for (GTRecipe recipe : recipes) {
-            if (!canConsumeRecipeInputs(recipe)) {
-                continue;
-            }
-
             GTRecipe modifiedRecipe = this.fullModifyRecipe(recipe);
 
             try {
                 consumeRecipeInputs(modifiedRecipe);
                 activeThreads.add(new ThreadedRecipeExecution(modifiedRecipe, modifiedRecipe.duration));
             } catch (Exception e) {
-                continue;
+                // ignored
             }
         }
     }
@@ -595,18 +595,23 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
     public void afterWorking() {
         super.afterWorking();
 
-        if (this.getLevel().isClientSide) {
+        if (isRemote()) {
             return;
         }
 
-        if (this.recipeLogic.getProgress() == 0) {
-            if (activeThreads != null) {
-                activeThreads.clear();
-            }
+        if (recipeLogic.getProgress() == 0) {
+            activeThreads.clear();
         }
     }
 
     public static class ThreadedRecipeExecution {
+
+        public static final Codec<ThreadedRecipeExecution> CODEC = Codec.PASSTHROUGH.flatXmap(
+                dynamic -> readTag(dynamic.convert(NbtOps.INSTANCE).getValue()),
+                execution -> DataResult.success(new Dynamic<>(NbtOps.INSTANCE, writeTag(execution))));
+
+        public static final StreamCodec<FriendlyByteBuf, ThreadedRecipeExecution> STREAM_CODEC = StreamCodec.of(
+                ThreadedRecipeExecution::writeBuf, ThreadedRecipeExecution::readBuf);
 
         public GTRecipe recipe;
         public int ticksRemaining;
@@ -627,44 +632,85 @@ public class StarTThreadingCapableMachine extends WorkableElectricMultiblockMach
             this.totalDuration = duration;
             this.isWorking = isWorking;
         }
-    }
 
-    public static class ThreadedRecipeExecutionAccessor extends CustomObjectAccessor<ThreadedRecipeExecution> {
-
-        public ThreadedRecipeExecutionAccessor() {
-            super(ThreadedRecipeExecution.class, true);
+        public Mark toMark() {
+            return new Mark(recipe, ticksRemaining, totalDuration, isWorking);
         }
 
-        @Override
-        public ITypedPayload<?> serialize(AccessorOp accessorOp, ThreadedRecipeExecution threadedRecipeExecution) {
-            FriendlyByteBuf serializedHolder = new FriendlyByteBuf(Unpooled.buffer());
-
-            serializedHolder.writeInt(threadedRecipeExecution.ticksRemaining);
-            serializedHolder.writeInt(threadedRecipeExecution.totalDuration);
-            serializedHolder.writeBoolean(threadedRecipeExecution.isWorking);
-            serializedHolder.writeUtf(threadedRecipeExecution.recipe.id.toString());
-            GTRecipeSerializer.SERIALIZER.toNetwork(serializedHolder, threadedRecipeExecution.recipe);
-
-            return FriendlyBufPayload.of(serializedHolder);
+        public boolean matches(Mark mark) {
+            return mark.recipe == recipe && mark.ticksRemaining == ticksRemaining &&
+                    mark.totalDuration == totalDuration && mark.isWorking == isWorking;
         }
 
-        @Override
-        public ThreadedRecipeExecution deserialize(AccessorOp accessorOp, ITypedPayload<?> payload) {
-            if (payload instanceof FriendlyBufPayload buffer) {
-                int ticksRemaining = buffer.getPayload().readInt();
-                int totalDuration = buffer.getPayload().readInt();
-                boolean isWorking = buffer.getPayload().readBoolean();
+        public record Mark(GTRecipe recipe, int ticksRemaining, int totalDuration, boolean isWorking) {}
 
-                var id = new ResourceLocation(buffer.getPayload().readUtf());
-                GTRecipe innerRecipe = GTRecipeSerializer.SERIALIZER.fromNetwork(id, buffer.getPayload());
-                return new ThreadedRecipeExecution(innerRecipe, totalDuration, ticksRemaining, isWorking);
+        private static Tag writeTag(ThreadedRecipeExecution execution) {
+            var tag = new CompoundTag();
+            tag.putInt("ticksRemaining", execution.ticksRemaining);
+            tag.putInt("totalDuration", execution.totalDuration);
+            tag.putBoolean("isWorking", execution.isWorking);
+            tag.put("recipe", GTRecipePayload.write(execution.recipe));
+            return tag;
+        }
+
+        private static DataResult<ThreadedRecipeExecution> readTag(Tag tag) {
+            if (tag instanceof ByteArrayTag bytes) {
+                var buf = new FriendlyByteBuf(Unpooled.copiedBuffer(bytes.getAsByteArray()));
+                try {
+                    return DataResult.success(readBuf(buf));
+                } catch (Exception e) {
+                    return DataResult.error(() -> "Invalid legacy threaded recipe: " + e.getMessage());
+                } finally {
+                    buf.release();
+                }
             }
-            return null;
+            if (!(tag instanceof CompoundTag compound) || !compound.contains("recipe")) {
+                return DataResult.error(() -> "Invalid threaded recipe execution");
+            }
+            var recipe = GTRecipePayload.read(compound.get("recipe"));
+            if (recipe == null) {
+                return DataResult.error(() -> "Unknown threaded recipe");
+            }
+            return DataResult.success(new ThreadedRecipeExecution(recipe, compound.getInt("totalDuration"),
+                    compound.getInt("ticksRemaining"), compound.getBoolean("isWorking")));
+        }
+
+        private static void writeBuf(FriendlyByteBuf buf, ThreadedRecipeExecution execution) {
+            buf.writeInt(execution.ticksRemaining);
+            buf.writeInt(execution.totalDuration);
+            buf.writeBoolean(execution.isWorking);
+            buf.writeUtf(execution.recipe.id.toString());
+            GTRecipeSerializer.SERIALIZER.toNetwork(buf, execution.recipe);
+        }
+
+        private static ThreadedRecipeExecution readBuf(FriendlyByteBuf buf) {
+            int ticksRemaining = buf.readInt();
+            int totalDuration = buf.readInt();
+            boolean isWorking = buf.readBoolean();
+            var id = new ResourceLocation(buf.readUtf());
+            var recipe = GTRecipeSerializer.SERIALIZER.fromNetwork(id, buf);
+            return new ThreadedRecipeExecution(recipe, totalDuration, ticksRemaining, isWorking);
         }
     }
 
-    @Override
-    public ManagedFieldHolder getFieldHolder() {
-        return MANAGED_FIELD_HOLDER;
+    private static class ThreadingRecipeLogic extends RecipeLogic {
+
+        private final StarTThreadingCapableMachine machine;
+
+        public ThreadingRecipeLogic(StarTThreadingCapableMachine machine) {
+            super(machine);
+            this.machine = machine;
+        }
+
+        @Override
+        public void setupRecipe(GTRecipe recipe) {
+            super.setupRecipe(recipe);
+            markLastRecipeDirty();
+        }
+
+        @Override
+        public @NotNull Iterator<GTRecipe> searchRecipe() {
+            return machine.findAllowedThreadingRecipes().iterator();
+        }
     }
 }

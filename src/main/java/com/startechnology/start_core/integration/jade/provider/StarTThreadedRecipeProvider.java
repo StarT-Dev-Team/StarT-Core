@@ -17,17 +17,15 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
-import com.gregtechceu.gtceu.integration.jade.provider.CapabilityBlockProvider;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.mojang.serialization.JsonOps;
 import com.startechnology.start_core.StarTCore;
-import com.startechnology.start_core.api.capability.StarTCapabilityHelper;
-import com.startechnology.start_core.integration.jade.StarTJadeUtils;
+import com.startechnology.start_core.integration.jade.MachineJadeProvider;
 import com.startechnology.start_core.machine.threading.StarTThreadingCapableMachine;
 import com.startechnology.start_core.utils.StarTColorUtils;
+import com.startechnology.start_core.utils.StarTTooltipUtils;
 
-import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
@@ -38,8 +36,6 @@ import snownee.jade.util.FluidTextHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -48,28 +44,17 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTThreadingCapableMachine> {
+public class StarTThreadedRecipeProvider extends MachineJadeProvider<StarTThreadingCapableMachine> {
 
     public StarTThreadedRecipeProvider() {
-        super(StarTCore.resourceLocation("threading_recipes"));
-    }
-
-    @Override
-    protected @Nullable StarTThreadingCapableMachine getCapability(Level level, BlockPos pos,
-                                                                   @Nullable Direction side) {
-        var capability = StarTCapabilityHelper.getThreadingCapableMachine(level, pos, side);
-
-        return capability;
+        super(StarTCore.resourceLocation("threading_recipes"), StarTThreadingCapableMachine.class);
     }
 
     @Override
@@ -77,7 +62,7 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
         int threadIndex = 0;
         for (var threadExecutionContext : capability.getActiveThreads()) {
             GTRecipe recipe = threadExecutionContext.recipe;
-            String threadPrefix = "thread_" + threadIndex;
+            String threadPrefix = "thread" + threadIndex + "_";
 
             if (recipe != null) {
                 int recipeTier = RecipeHelper.getPreOCRecipeEuTier(recipe);
@@ -119,7 +104,7 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
                 }
 
                 if (!itemTags.isEmpty()) {
-                    data.put("OutputItems", itemTags);
+                    data.put(threadPrefix + "OutputItems", itemTags);
                 }
 
                 ListTag fluidTags = new ListTag();
@@ -157,14 +142,14 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
                 }
 
                 if (!fluidTags.isEmpty()) {
-                    data.put("OutputFluids", fluidTags);
+                    data.put(threadPrefix + "OutputFluids", fluidTags);
                 }
 
                 var EUt = RecipeHelper.getRealEUtWithIO(recipe);
 
-                data.putLong("EUt", EUt.getTotalEU());
-                data.putLong("voltage", getVoltage(capability));
-                data.putBoolean("isInput", EUt.isInput());
+                data.putLong(threadPrefix + "EUt", EUt.getTotalEU());
+                data.putLong(threadPrefix + "voltage", getVoltage(capability));
+                data.putBoolean(threadPrefix + "isInput", EUt.isInput());
                 data.putBoolean(threadPrefix + "isWorking", threadExecutionContext.isWorking);
 
                 data.putInt(threadPrefix + "Progress",
@@ -178,29 +163,25 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
     }
 
     @Override
-    protected void addTooltip(CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block,
-                              BlockEntity blockEntity, IPluginConfig config) {
+    protected void addTooltip(CompoundTag capData, ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         int threadAmount = capData.getInt("thread_amount");
-        for (int i = 0; i < threadAmount; i++) {
+        for (int threadIndex = 0; threadIndex < threadAmount; threadIndex++) {
             tooltip.add(Component
                     .translatable("start_core.machine.threading_controller.jade_thread_header",
-                            Component.literal(FormattingUtil.formatNumbers(i + 1)).withStyle(ChatFormatting.GOLD)));
-            String threadPrefix = "thread_" + i;
+                            Component.literal(FormattingUtil.formatNumbers(threadIndex + 1))
+                                    .withStyle(ChatFormatting.GOLD)));
+            String threadPrefix = "thread" + threadIndex + "_";
 
             // WORKABLE PROVIDER
             int currentProgress = capData.getInt(threadPrefix + "Progress");
             int maxProgress = capData.getInt(threadPrefix + "MaxProgress");
-            MutableComponent text;
-
-            if (maxProgress < 20) {
-                text = Component.translatable("gtceu.jade.progress_tick", currentProgress, maxProgress);
-            } else {
-                text = Component.translatable("gtceu.jade.progress_sec", Math.round(currentProgress / 20.0F),
-                        Math.round(maxProgress / 20.0F));
-            }
+            MutableComponent text = Component.empty()
+                    .append(FormattingUtil.formatDurationShort(currentProgress, maxProgress))
+                    .append(" / ")
+                    .append(FormattingUtil.formatDurationShort(maxProgress));
 
             if (maxProgress > 0) {
-                int color = StarTColorUtils.generateThreadColor(i);
+                int color = StarTColorUtils.generateThreadColor(threadIndex);
                 tooltip.add(
                         tooltip.getElementHelper().progress(
                                 getProgress(currentProgress, maxProgress),
@@ -211,16 +192,17 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
             }
 
             /* EU/T Display */
-            var EUt = capData.getLong("EUt");
-            MutableComponent euTText = StarTJadeUtils.euTDisplay(EUt, blockEntity);
+            var EUt = capData.getLong(threadPrefix + "EUt");
+            MutableComponent euTText = StarTTooltipUtils.euTDisplay(EUt, accessor.getBlockEntity());
             tooltip.add(Component.translatable(
-                    (capData.getBoolean("isInput")) ? "gtceu.top.energy_consumption" : "gtceu.top.energy_production")
+                    (capData.getBoolean(threadPrefix + "isInput")) ? "gtceu.top.energy_consumption" :
+                            "gtceu.top.energy_production")
                     .append(" ").append(euTText));
 
             /* Recipe items add tooltip */
             List<Ingredient> outputItems = new ArrayList<>();
-            if (capData.contains("OutputItems", Tag.TAG_LIST)) {
-                ListTag itemTags = capData.getList("OutputItems", Tag.TAG_COMPOUND);
+            if (capData.contains(threadPrefix + "OutputItems", Tag.TAG_LIST)) {
+                ListTag itemTags = capData.getList(threadPrefix + "OutputItems", Tag.TAG_COMPOUND);
                 if (!itemTags.isEmpty()) {
                     for (Tag tag : itemTags) {
                         if (tag instanceof CompoundTag tCompoundTag) {
@@ -239,8 +221,8 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
                 }
             }
             List<FluidIngredient> outputFluids = new ArrayList<>();
-            if (capData.contains("OutputFluids", Tag.TAG_LIST)) {
-                ListTag fluidTags = capData.getList("OutputFluids", Tag.TAG_COMPOUND);
+            if (capData.contains(threadPrefix + "OutputFluids", Tag.TAG_LIST)) {
+                ListTag fluidTags = capData.getList(threadPrefix + "OutputFluids", Tag.TAG_COMPOUND);
                 for (Tag tag : fluidTags) {
                     if (tag instanceof CompoundTag tCompoundTag) {
                         if (tCompoundTag.contains("count_provider")) {
@@ -261,6 +243,11 @@ public class StarTThreadedRecipeProvider extends CapabilityBlockProvider<StarTTh
             addItemTooltips(tooltip, outputItems);
             addFluidTooltips(tooltip, outputFluids);
         }
+    }
+
+    private static float getProgress(int currentProgress, int maxProgress) {
+        if (maxProgress <= 0) return 0.0F;
+        return (float) currentProgress / (float) maxProgress;
     }
 
     private void addItemTooltips(ITooltip iTooltip, List<Ingredient> outputItems) {
