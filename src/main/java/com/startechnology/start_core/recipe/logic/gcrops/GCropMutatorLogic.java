@@ -264,7 +264,8 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
         }
 
         for (FluidStack fluid : allFluids) {
-            if (hasFluidMatch(fluid.getFluid(), validMutationFluidList)) {
+            if (hasFluidMatch(fluid.getFluid(), validMutationFluidList) ||
+                    fluid.getFluid().isSame(MysticalAir.getFluid())) {
                 validMutationFluids.add(fluid);
             }
         }

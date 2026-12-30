@@ -70,15 +70,6 @@ public class GCropRecipes {
                 .duration(200)
                 .save(provider);
 
-        CENTRIFUGE_RECIPES.recipeBuilder("unstable_ion_blend_separation")
-                .inputItems(ChemicalHelper.get(dust, getMaterial("start_core:unstable_ion_blend")))
-                .outputFluids(StarTMaterials.NpkSolution.getFluid(2000))
-                .outputItems(ChemicalHelper.get(dust, Strontium))
-                .outputItems(ChemicalHelper.get(dust, getMaterial("start_core:poor_charged_bio_waste"), 2))
-                .EUtVA(GTValues.ZPM)
-                .duration(200)
-                .save(provider);
-
         ELECTROLYZER_RECIPES.recipeBuilder("poor_charged_bio_waste_separation")
                 .inputItems(ChemicalHelper.get(dust, getMaterial("start_core:poor_charged_bio_waste"), 2))
                 .outputFluids(Biomass.getFluid(1000))
