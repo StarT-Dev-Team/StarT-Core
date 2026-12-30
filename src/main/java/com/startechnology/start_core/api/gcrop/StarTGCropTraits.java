@@ -78,5 +78,5 @@ public class StarTGCropTraits {
     }
 
     public static final Comparator<StarTGCropTrait> TRAIT_COMPARATOR = Comparator
-            .comparing(StarTGCropTrait::getSortingString);
+            .comparingInt(StarTGCropTrait::tier).thenComparing(StarTGCropTrait::id);
 }

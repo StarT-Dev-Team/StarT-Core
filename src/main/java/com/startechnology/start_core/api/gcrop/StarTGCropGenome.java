@@ -1,6 +1,5 @@
 package com.startechnology.start_core.api.gcrop;
 
-import com.startechnology.start_core.data.gcrops.StarTTraitData;
 import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
@@ -60,25 +59,21 @@ public class StarTGCropGenome {
     }
 
     public static final Comparator<StarTGCropGene> GENE_COMPARATOR = Comparator
-            .comparing(gene -> gene.getTrait().getSortingString());
+            .comparing(StarTGCropGene::getTrait, StarTGCropTraits.TRAIT_COMPARATOR);
 
     public boolean hasTrait(StarTGCropTrait trait) {
-        StarTTraitData.GenomeType genomeType = trait.genomeType();
-        List<StarTGCropGene> necessaryGenome = new ArrayList<>();
+        List<StarTGCropGene> genome;
 
-        switch (genomeType) {
-            case RESOURCE -> necessaryGenome = resourceGenome;
-            case PRODUCTION -> necessaryGenome = productionGenome;
-            case AUXILIARY -> necessaryGenome = auxiliaryGenome;
-            case CLIMATE -> {
-                if (climateGene == null) return false;
-                return climateGene.getTrait().equals(trait);
+        switch (trait.genomeType()) {
+            case RESOURCE -> genome = resourceGenome;
+            case PRODUCTION -> genome = productionGenome;
+            case AUXILIARY -> genome = auxiliaryGenome;
+            default -> {
+                return climateGene != null && trait.equals(climateGene.getTrait());
             }
         }
 
-        if (necessaryGenome.isEmpty()) return false;
-
-        for (StarTGCropGene gene : necessaryGenome) {
+        for (StarTGCropGene gene : genome) {
             if (gene.getTrait().equals(trait)) return true;
         }
         return false;

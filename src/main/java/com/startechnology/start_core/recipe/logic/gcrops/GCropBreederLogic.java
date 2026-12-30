@@ -103,14 +103,17 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
      */
     private GTRecipe createBreederRecipe(List<ItemStack> itemSet) {
         List<ItemStack> foundCrops = new ArrayList<>(2);
+        List<StarTGCropGenome> foundGenomes = new ArrayList<>(2);
 
         for (ItemStack itemInSlot : itemSet) {
             if (itemInSlot.isEmpty()) continue;
 
             if (StarTGCropBehaviour.getGCropBehaviour(itemInSlot) == null) continue;
-            if (StarTGCropManager.gcropGenomeFromTag(itemInSlot) == null) continue;
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(itemInSlot);
+            if (genome == null) continue;
 
             foundCrops.add(itemInSlot);
+            foundGenomes.add(genome);
             if (foundCrops.size() == 2) break;
         }
 
@@ -121,10 +124,7 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
 
             StarTGCropGene newClimateGenome = null;
 
-            for (ItemStack crop : foundCrops) {
-                StarTGCropGenome cropStats = StarTGCropManager.gcropGenomeFromTag(crop);
-                if (cropStats == null) continue;
-
+            for (StarTGCropGenome cropStats : foundGenomes) {
                 applyMeiosis(cropStats.getResourceGenome(), resourceGeneMap);
                 applyMeiosis(cropStats.getProductionGenome(), productionGeneMap);
                 applyMeiosis(cropStats.getAuxiliaryGenome(), auxiliaryGeneMap);
@@ -160,8 +160,7 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
         } else if (foundCrops.size() == 1) {
             ItemStack crop = foundCrops.get(0).copyWithCount(1);
 
-            StarTGCropGenome cropStats = StarTGCropManager.gcropGenomeFromTag(crop);
-            if (cropStats == null) return null;
+            StarTGCropGenome cropStats = foundGenomes.get(0);
 
             List<StarTGCropGene> newResourceGenome = filterGenesRandomly(cropStats.getResourceGenome(), 2);
             List<StarTGCropGene> newProductionGenome = filterGenesRandomly(cropStats.getProductionGenome(), 8);

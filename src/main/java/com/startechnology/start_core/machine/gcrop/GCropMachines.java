@@ -122,7 +122,7 @@ public class GCropMachines {
 
     public static final MachineDefinition[] GCROP_HARVESTER = StarTMachineUtils.registerTieredMachines(
             "gcrop_harvester",
-            (holder, tier) -> new DirtySimpleTieredMachine(holder, tier, GTMachineUtils.defaultTankSizeFunction),
+            (holder, tier) -> new GCropHarvesterMachine(holder, tier, GTMachineUtils.defaultTankSizeFunction),
             (tier, builder) -> builder
                     .langValue("%s gCrop Harvester %s".formatted(GTValues.VLVH[tier], GTValues.VLVT[tier]))
                     .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(GTCEu.id("gcrop_harvester"),
@@ -135,7 +135,7 @@ public class GCropMachines {
             ELECTRIC_TIERS);
 
     public static final MultiblockMachineDefinition GCROP_HARVESTING_PLANT = START_REGISTRATE
-            .multiblock("gcrop_harvester", DirtyWorkableElectricMultiblockMachine::new)
+            .multiblock("gcrop_harvester", GCropHarvesterMultiblockMachine::new)
             .appearanceBlock(GCYMBlocks.CASING_WATERTIGHT)
             .langValue("Enlarged gCrop Harvesting Plant [EgCHP]")
             .rotationState(RotationState.NON_Y_AXIS)
