@@ -152,7 +152,7 @@ public class GCropHarvesterLogic implements ICustomRecipeLogic {
 
             int duration = (cropTier == 0) ? 160 : 160 * cropTier;
 
-            // TODO: replace liniar search with map lookup
+            // TODO: replace linear search with map lookup
             if (gCropGenome.hasTrait("quickened")) duration = (int) Math.round(duration * 0.9);
             if (gCropGenome.hasTrait("speedy")) duration = (int) Math.round(duration * 0.9);
             if (gCropGenome.hasTrait("fast")) duration = (int) Math.round(duration * 0.9);

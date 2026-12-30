@@ -50,27 +50,24 @@ public class GenomeDuplicationLogic implements ICustomRecipeLogic {
         for (ItemStack item : itemSet) {
             if (item.isEmpty()) continue;
 
-            if (foundFilledHolder == null) {
-                if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) != null) {
-                    StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
-                    if (genome != null) {
-                        foundFilledHolder = item;
-                        gCropGenome = genome;
-                        if (foundEmptyHolder != null) break;
-                        continue;
-                    }
-                }
-            }
-
             if (foundEmptyHolder == null && item.is(EMPTY_GENOME_HOLDER.get())) {
                 foundEmptyHolder = item;
-                if (foundFilledHolder != null) break;
+                if (foundFilledHolder != null) break; else continue;
             }
+
+            if (foundFilledHolder != null) continue;
+
+            if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) == null) continue;
+
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
+            if (genome == null) continue;
+
+            foundFilledHolder = item;
+            gCropGenome = genome;
+            if (foundEmptyHolder != null) break;
         }
 
-        if (foundFilledHolder == null || foundEmptyHolder == null || gCropGenome == null) {
-            return null;
-        }
+        if (foundFilledHolder == null || foundEmptyHolder == null) return null;
 
         int highestTier = calculateHighestTier(gCropGenome);
 

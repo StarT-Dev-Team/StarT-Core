@@ -45,34 +45,29 @@ public class GenomeSeparatingLogic implements ICustomRecipeLogic {
      * @return the constructed genome separation {@link GTRecipe}, or {@code null} if inputs are invalid
      */
     private GTRecipe createGenomeSeparationRecipe(List<ItemStack> itemSet) {
-        ItemStack foundFilledHolder = null;
-        ItemStack foundEmptyHolder = null;
+        ItemStack foundFilledHolder = null, foundEmptyHolder = null;
         StarTGCropGenome gCropGenome = null;
 
         for (ItemStack item : itemSet) {
             if (item.isEmpty()) continue;
 
-            if (foundFilledHolder == null) {
-                if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) != null) {
-                    StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
-                    if (genome != null) {
-                        foundFilledHolder = item;
-                        gCropGenome = genome;
-                        if (foundEmptyHolder != null) break;
-                        continue;
-                    }
-                }
-            }
-
             if (foundEmptyHolder == null && item.is(EMPTY_GENOME_HOLDER.get())) {
                 foundEmptyHolder = item;
-                if (foundFilledHolder != null) break;
+                if (foundFilledHolder != null) break; else continue;
             }
+
+            if (foundFilledHolder != null) continue;
+            if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) == null) continue;
+
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
+            if (genome == null) continue;
+
+            foundFilledHolder = item;
+            gCropGenome = genome;
+            if (foundEmptyHolder != null) break;
         }
 
-        if (foundFilledHolder == null || foundEmptyHolder == null || gCropGenome == null) {
-            return null;
-        }
+        if (foundFilledHolder == null || foundEmptyHolder == null) return null;
 
         List<StarTGCropGene> resourceGenome = gCropGenome.getResourceGenome();
         List<StarTGCropGene> productionGenome = gCropGenome.getProductionGenome();
@@ -95,11 +90,8 @@ public class GenomeSeparatingLogic implements ICustomRecipeLogic {
         StarTGCropGene climate1 = null;
         StarTGCropGene climate2 = null;
         if (climateGene != null) {
-            if (StarTCore.RNG.nextBoolean()) {
-                climate1 = climateGene;
-            } else {
-                climate2 = climateGene;
-            }
+            if (StarTCore.RNG.nextBoolean()) climate1 = climateGene;
+            else climate2 = climateGene;
         }
 
         StarTGCropGenome newGenome1 = new StarTGCropGenome(newResourceGenome1, newProductionGenome1,
@@ -132,11 +124,8 @@ public class GenomeSeparatingLogic implements ICustomRecipeLogic {
                                      List<StarTGCropGene> dest2) {
         int maxTier = 0;
         for (StarTGCropGene gene : source) {
-            if (StarTCore.RNG.nextBoolean()) {
-                dest1.add(gene);
-            } else {
-                dest2.add(gene);
-            }
+            if (StarTCore.RNG.nextBoolean()) dest1.add(gene);
+            else dest2.add(gene);
             maxTier = Math.max(maxTier, gene.getTrait().tier());
         }
         return maxTier;
@@ -150,9 +139,8 @@ public class GenomeSeparatingLogic implements ICustomRecipeLogic {
      * @return an {@link ItemStack} of either an empty or filled genome holder
      */
     private static ItemStack createResultHolder(StarTGCropGenome genome) {
-        if (genome.isEmpty()) {
-            return EMPTY_GENOME_HOLDER.asStack();
-        }
+        if (genome.isEmpty()) return EMPTY_GENOME_HOLDER.asStack();
+
         ItemStack holder = FILLED_GENOME_HOLDER.asStack();
         StarTGCropManager.writeGCRopGenomeToItem(holder.getOrCreateTag(), genome);
         return holder;

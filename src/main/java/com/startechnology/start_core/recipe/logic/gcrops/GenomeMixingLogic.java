@@ -83,32 +83,28 @@ public class GenomeMixingLogic implements ICustomRecipeLogic {
      * @return the constructed genome mixing {@link GTRecipe}, or {@code null} if two valid holders are not found
      */
     private GTRecipe createGenomeMixingRecipe(List<ItemStack> itemSet) {
-        ItemStack foundFirstHolder = null;
-        ItemStack foundSecondHolder = null;
-        StarTGCropGenome firstGenome = null;
-        StarTGCropGenome secondGenome = null;
+        ItemStack foundFirstHolder = null, foundSecondHolder = null;
+        StarTGCropGenome firstGenome = null, secondGenome = null;
 
         for (ItemStack item : itemSet) {
             if (item.isEmpty()) continue;
 
-            if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) != null) {
-                StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
-                if (genome != null) {
-                    if (foundFirstHolder == null) {
-                        foundFirstHolder = item;
-                        firstGenome = genome;
-                    } else {
-                        foundSecondHolder = item;
-                        secondGenome = genome;
-                        break;
-                    }
-                }
+            if (StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) == null) continue;
+
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
+            if (genome == null) continue;
+
+            if (foundFirstHolder == null) {
+                foundFirstHolder = item;
+                firstGenome = genome;
+            } else {
+                foundSecondHolder = item;
+                secondGenome = genome;
+                break;
             }
         }
 
-        if (foundFirstHolder == null || foundSecondHolder == null || firstGenome == null || secondGenome == null) {
-            return null;
-        }
+        if (foundFirstHolder == null || foundSecondHolder == null) return null;
 
         int highestTier = 0;
         Map<StarTGCropTrait, Integer> resourceMap = new HashMap<>();
@@ -126,13 +122,10 @@ public class GenomeMixingLogic implements ICustomRecipeLogic {
         StarTGCropGene climate1 = firstGenome.getClimateGene();
         StarTGCropGene climate2 = secondGenome.getClimateGene();
         StarTGCropGene climateGene;
-        if (climate1 == null) {
-            climateGene = climate2;
-        } else if (climate2 == null) {
-            climateGene = climate1;
-        } else {
-            climateGene = StarTCore.RNG.nextBoolean() ? climate1 : climate2;
-        }
+
+        if (climate1 == null) climateGene = climate2;
+        else if (climate2 == null) climateGene = climate1;
+        else climateGene = StarTCore.RNG.nextBoolean() ? climate1 : climate2;
 
         List<StarTGCropGene> newResourceGenome = geneMapToGenome(resourceMap);
         List<StarTGCropGene> newProductionGenome = geneMapToGenome(productionMap);

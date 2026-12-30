@@ -52,9 +52,7 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
             int alleleAddition = 0;
             for (int i = 0; i < alleles; i++) {
                 if (alleleAddition * 2 >= maxAlleles) break;
-                if (StarTCore.RNG.nextBoolean()) {
-                    alleleAddition++;
-                }
+                if (StarTCore.RNG.nextBoolean()) alleleAddition++;
             }
 
             if (alleleAddition > 0) {
@@ -87,9 +85,7 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
     private static List<StarTGCropGene> filterGenesRandomly(List<StarTGCropGene> genome, int minRoll) {
         List<StarTGCropGene> result = new ArrayList<>(genome.size());
         for (StarTGCropGene gene : genome) {
-            if (StarTCore.RNG.nextIntBetweenInclusive(1, 100) >= minRoll) {
-                result.add(gene);
-            }
+            if (StarTCore.RNG.nextIntBetweenInclusive(1, 100) >= minRoll) result.add(gene);
         }
         return result;
     }
@@ -130,9 +126,7 @@ public class GCropBreederLogic implements GTRecipeType.ICustomRecipeLogic {
                 applyMeiosis(cropStats.getAuxiliaryGenome(), auxiliaryGeneMap);
 
                 if (newClimateGenome == null && cropStats.getClimateGene() != null) {
-                    if (StarTCore.RNG.nextBoolean()) {
-                        newClimateGenome = cropStats.getClimateGene();
-                    }
+                    if (StarTCore.RNG.nextBoolean()) newClimateGenome = cropStats.getClimateGene();
                 }
             }
 

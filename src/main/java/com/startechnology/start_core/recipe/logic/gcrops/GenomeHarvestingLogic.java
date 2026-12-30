@@ -42,37 +42,33 @@ public class GenomeHarvestingLogic implements ICustomRecipeLogic {
      * @return the constructed genome harvesting {@link GTRecipe}, or {@code null} if inputs are invalid
      */
     private GTRecipe createGenomeHarvestRecipe(List<ItemStack> itemSet) {
-        ItemStack foundHolder = null;
-        ItemStack foundGCrop = null;
+        ItemStack foundHolder = null, foundGCrop = null;
         StarTGCropBehaviour cropBehaviour = null;
         StarTGCropGenome gCropGenome = null;
 
         for (ItemStack item : itemSet) {
             if (item.isEmpty()) continue;
 
-            if (foundGCrop == null) {
-                StarTGCropBehaviour behaviour = StarTGCropBehaviour.getGCropBehaviour(item);
-                if (behaviour != null) {
-                    StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
-                    if (genome != null) {
-                        foundGCrop = item;
-                        cropBehaviour = behaviour;
-                        gCropGenome = genome;
-                        if (foundHolder != null) break;
-                        continue;
-                    }
-                }
-            }
-
             if (foundHolder == null && item.is(EMPTY_GENOME_HOLDER.get())) {
                 foundHolder = item;
-                if (foundGCrop != null) break;
+                if (foundGCrop != null) break; else continue;
             }
+
+            if (foundGCrop != null) continue;
+
+            StarTGCropBehaviour behaviour = StarTGCropBehaviour.getGCropBehaviour(item);
+            if (behaviour == null) continue;
+
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
+            if (genome == null) continue;
+
+            foundGCrop = item;
+            cropBehaviour = behaviour;
+            gCropGenome = genome;
+            if (foundHolder != null) break;
         }
 
-        if (foundHolder == null || foundGCrop == null || cropBehaviour == null || gCropGenome == null) {
-            return null;
-        }
+        if (foundHolder == null || foundGCrop == null) return null;
 
         int cropTier = cropBehaviour.getCropTier();
         ItemStack newHolder = FILLED_GENOME_HOLDER.asStack();

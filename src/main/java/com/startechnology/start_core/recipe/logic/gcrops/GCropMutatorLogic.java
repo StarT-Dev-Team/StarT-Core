@@ -148,29 +148,23 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
         if (type != MutationType.AUX) {
             for (var item : mutationItems) {
                 int index = validItems.indexOf(item.getItem());
-                if (index != -1) {
-                    int tier = index + 1;
-                    if (type != MutationType.FULL && maxTier < tier) {
-                        maxTier = tier;
-                    } else {
-                        tiers.add(tier);
-                    }
-                }
+                if (index == -1) continue;
+
+                int tier = index + 1;
+                if (type != MutationType.FULL && maxTier < tier) {
+                    maxTier = tier;
+                } else tiers.add(tier);
             }
         }
 
         if (type != MutationType.PROD) {
             for (var fluid : mutationFluids) {
                 int index = validFluids.indexOf(fluid.getFluid());
-                if (index != -1) {
-                    int tier = index + 2;
-                    if (type != MutationType.FULL && maxTier < tier) {
-                        maxTier = tier;
-                    } else {
-                        if (tiers.contains(tier)) {
-                            maxTier = tier;
-                        }
-                    }
+                if (index == -1) continue;
+
+                int tier = index + 2;
+                if ((type != MutationType.FULL && maxTier < tier) || tiers.contains(tier)) {
+                    maxTier = tier;
                 }
             }
         }
@@ -190,18 +184,14 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
                 StarTGCropTraits.getTraitsByType(StarTTraitData.GenomeType.CLIMATE));
 
         int totalFrequency = 5000;
-        for (var trait : climateTraits) {
-            totalFrequency += trait.frequency();
-        }
+        totalFrequency += climateTraits.stream().mapToInt(StarTGCropTrait::frequency).sum();
 
         Collections.shuffle(climateTraits);
 
         int hitFrequency = StarTCore.RNG.nextIntBetweenInclusive(1, totalFrequency);
         for (var trait : climateTraits) {
             int frequency = trait.frequency();
-            if (hitFrequency <= frequency) {
-                return trait;
-            }
+            if (hitFrequency <= frequency) return trait;
             hitFrequency -= frequency;
         }
         return null;
@@ -217,9 +207,7 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
     private static List<StarTGCropGene> filterGenesBelowTier(List<StarTGCropGene> genome, int tierExclusive) {
         List<StarTGCropGene> filtered = new ArrayList<>(genome.size());
         for (StarTGCropGene gene : genome) {
-            if (gene.getTrait().tier() < tierExclusive) {
-                filtered.add(gene);
-            }
+            if (gene.getTrait().tier() < tierExclusive) filtered.add(gene);
         }
         return filtered;
     }
@@ -233,9 +221,7 @@ public class GCropMutatorLogic implements ICustomRecipeLogic {
     private static void rollAndAddTraits(List<StarTGCropTrait> traits, List<StarTGCropGene> targetGenome) {
         for (var trait : traits) {
             int alleleCount = trait.runTraitFrequencyRandomGene();
-            if (alleleCount >= 1) {
-                targetGenome.add(new StarTGCropGene(trait, alleleCount));
-            }
+            if (alleleCount >= 1) targetGenome.add(new StarTGCropGene(trait, alleleCount));
         }
     }
 

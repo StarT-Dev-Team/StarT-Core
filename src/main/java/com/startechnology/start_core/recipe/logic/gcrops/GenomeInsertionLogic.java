@@ -48,8 +48,7 @@ public class GenomeInsertionLogic implements ICustomRecipeLogic {
      * @return the constructed genome insertion {@link GTRecipe}, or {@code null} if inputs are invalid
      */
     private GTRecipe createGenomeInsertionRecipe(List<ItemStack> itemSet) {
-        ItemStack foundHolder = null;
-        ItemStack foundGCrop = null;
+        ItemStack foundHolder = null, foundGCrop = null;
         StarTGCropGenome gCropGenome = null;
 
         for (ItemStack item : itemSet) {
@@ -57,21 +56,20 @@ public class GenomeInsertionLogic implements ICustomRecipeLogic {
 
             if (foundGCrop == null && StarTGCropBehaviour.getGCropBehaviour(item) != null) {
                 foundGCrop = item;
-                if (foundHolder != null) break;
-                continue;
+                if (foundHolder != null) break; else continue;
             }
 
-            if (foundHolder == null && StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) != null) {
-                StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
-                if (genome != null) {
-                    foundHolder = item;
-                    gCropGenome = genome;
-                    if (foundGCrop != null) break;
-                }
-            }
+            if (foundHolder != null || StarTGenomeHolderBehaviour.getGenomeHolderBehaviour(item) == null) continue;
+
+            StarTGCropGenome genome = StarTGCropManager.gcropGenomeFromTag(item);
+            if (genome == null) continue;
+
+            foundHolder = item;
+            gCropGenome = genome;
+            if (foundGCrop != null) break;
         }
 
-        if (foundHolder == null || foundGCrop == null || gCropGenome == null) return null;
+        if (foundHolder == null || foundGCrop == null) return null;
 
         ItemStack emptyHolder = EMPTY_GENOME_HOLDER.asStack();
 
