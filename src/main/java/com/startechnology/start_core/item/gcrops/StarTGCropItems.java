@@ -46,6 +46,8 @@ public class StarTGCropItems {
     public static final List<ItemEntry<ComponentItem>> GCROP_FRUITS = new ArrayList<>();
     public static final HashMap<Material, ItemEntry<ComponentItem>> GCROP_FRUITMAP = new HashMap<>();
 
+    private static final Map<List<StarTGCropTrait>, ItemEntry<ComponentItem>> GCROP_BY_RESOURCE_TRAITS = new HashMap<>();
+
     public static <T extends IComponentItem> NonNullConsumer<T> attach(IItemComponent components) {
         return item -> item.attachComponents(components);
     }
@@ -62,18 +64,7 @@ public class StarTGCropItems {
             Map.entry(8, GTValues.UEV));
 
     public static @Nullable ItemEntry<ComponentItem> getGCropByGenome(@NotNull List<StarTGCropTrait> traits) {
-        traits.sort(TRAIT_COMPARATOR);
-        for (var gCrop : GCROP_ITEMS) {
-            var behaviour = StarTGCropBehaviour.getGCropBehaviour(gCrop.asStack());
-            if (behaviour == null) continue;
-            behaviour.getCropTraits().sort(TRAIT_COMPARATOR);
-            var resourceTraits = behaviour.getCropTraits().stream()
-                    .filter(trait -> trait.genomeType() == GenomeType.RESOURCE).toList();
-            if (resourceTraits.equals(traits)) {
-                return gCrop;
-            }
-        }
-        return null;
+        return GCROP_BY_RESOURCE_TRAITS.get(traits.stream().sorted(TRAIT_COMPARATOR).toList());
     }
 
     public static final ItemEntry<ComponentItem> FILLED_GENOME_HOLDER = START_REGISTRATE
@@ -167,6 +158,10 @@ public class StarTGCropItems {
                 .register();
 
         GCROP_ITEMS.add(gCropItem);
+        GCROP_BY_RESOURCE_TRAITS.putIfAbsent(traits.stream()
+                .filter(trait -> trait.genomeType() == GenomeType.RESOURCE)
+                .sorted(TRAIT_COMPARATOR)
+                .toList(), gCropItem);
         GCROP_FLOWERS.add(gCropFlower);
         GCROP_FLOWERMAP.put(newMaterial, gCropFlower);
         GCROP_FRUITS.add(gCropFruit);

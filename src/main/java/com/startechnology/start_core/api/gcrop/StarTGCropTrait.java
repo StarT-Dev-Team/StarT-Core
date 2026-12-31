@@ -74,8 +74,4 @@ public record StarTGCropTrait(String id, int tier, int frequency, int alleleCoun
         }
         return traitCount;
     }
-
-    public String getSortingString() {
-        return String.format("%s-%s", this.tier, this.id);
-    }
 }
